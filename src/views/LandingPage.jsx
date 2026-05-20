@@ -24,7 +24,9 @@ export default function LandingPage() {
 
   return (
     <div style={{
-      minHeight: '100dvh',
+      height: '100%',
+      overflowY: 'auto',
+      WebkitOverflowScrolling: 'touch',
       display: 'flex',
       flexDirection: 'column',
       background: 'var(--ink)',

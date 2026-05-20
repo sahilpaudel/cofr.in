@@ -11,7 +11,7 @@ const TABS = [
   { k: 'about',         label: 'About' },
 ];
 
-export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onAbout }) {
+export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onAbout, onSync }) {
   const [showClear, setShowClear] = useState(false);
 
   return (
@@ -56,6 +56,24 @@ export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onA
               <Icon name="trash" size={11} stroke={1.6} />
               <span className="btn-icon-label">Clear data</span>
             </button>
+            {onSync && (
+              <button
+                onClick={onSync}
+                title="Sync to another device"
+                style={{
+                  width: 32, height: 32, borderRadius: 8,
+                  border: '1px solid var(--line)',
+                  background: 'transparent',
+                  color: 'var(--text-dim)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'all 0.2s ease', cursor: 'pointer',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.borderColor = 'var(--text-faint)'; }}
+                onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-dim)'; e.currentTarget.style.borderColor = 'var(--line)'; }}
+              >
+                <Icon name="repeat" size={14} stroke={1.6} />
+              </button>
+            )}
             <button
               onClick={onToggleTheme}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}

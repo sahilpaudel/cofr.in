@@ -20,7 +20,7 @@ const PUBLIC_PATHS = new Set(['/', '/privacy', '/terms']);
 
 function PublicShell({ children }) {
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--ink)', color: 'var(--text)' }}>
+    <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: 'var(--ink)', color: 'var(--text)' }}>
       <header style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '20px 28px', borderBottom: '1px solid var(--line)',

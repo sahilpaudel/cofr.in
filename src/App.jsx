@@ -21,6 +21,7 @@ import SubscriptionsView from './views/SubscriptionsView.jsx';
 import GoalsView from './views/GoalsView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
 import TermsView from './views/TermsView.jsx';
+import SyncModal from './components/SyncModal.jsx';
 
 // ── pathname routing helpers ─────────────────────────────────────────────────
 const PATH_TO_VIEW = {
@@ -73,6 +74,7 @@ export default function App() {
   const [showTour, setShowTour] = useState(
     () => !localStorage.getItem('tour_seen') && loadAccounts().length === 0
   );
+  const [showSync, setShowSync] = useState(false);
 
   const view        = location.view;
   const statementId = location.statementId;
@@ -192,6 +194,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onAbout={() => navigate('about')}
+          onSync={() => setShowSync(true)}
         />
 
         <main className="container pb-32">
@@ -296,6 +299,7 @@ export default function App() {
         />
       )}
       {showTour && <Tour onDone={() => setShowTour(false)} />}
+      {showSync && <SyncModal onClose={() => setShowSync(false)} />}
     </>
   );
 }
