@@ -9,3 +9,5 @@ dist
 build
 package-lock.json
 samples
+.wrangler
+cloudflare-worker/README.md

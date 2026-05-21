@@ -1,0 +1,7 @@
+name = "coffer-sync"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+[[kv_namespaces]]
+binding = "SIGNALS"
+id = "dad46147d83940e1a10adffd7f401540"
