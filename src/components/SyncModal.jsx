@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import ModalShell from './ModalShell.jsx';
 import { Icon } from '../icons/Icon.jsx';
-import { startSend, startReceive } from '../lib/webrtcSync.js';
+import { sendVault, receiveVault } from '../lib/webrtcSync.js';
 import { loadAccounts, saveAccounts } from '../lib/storage.js';
 import { loadMembers, saveMembers } from '../lib/membersStore.js';
 import { loadGoals } from '../lib/goalsStore.js';
@@ -10,8 +10,6 @@ import { loadSubscriptions, saveSubscriptions } from '../lib/subscriptionStore.j
 import { vaultSetRaw } from '../lib/vault.js';
 
 const SIGNAL_URL = import.meta.env.VITE_SIGNAL_URL || '';
-
-// ── data helpers ─────────────────────────────────────────────────────────────
 
 function collectBundle() {
   return {
@@ -33,7 +31,7 @@ function applyBundle(bundle) {
   window.location.reload();
 }
 
-// ── small shared UI pieces ────────────────────────────────────────────────────
+// ── shared UI ─────────────────────────────────────────────────────────────────
 
 function Spinner() {
   return (
@@ -47,93 +45,44 @@ function Spinner() {
   );
 }
 
-function ProgressBar({ value }) {
-  return (
-    <div style={{
-      height: 4, borderRadius: 2,
-      background: 'var(--line)',
-      overflow: 'hidden',
-      width: '100%',
-    }}>
-      <div style={{
-        height: '100%', borderRadius: 2,
-        background: 'var(--accent)',
-        width: `${Math.round(value * 100)}%`,
-        transition: 'width 0.15s ease',
-      }} />
-    </div>
-  );
-}
-
-// A single OTP digit box (display, read-only)
-function CodeDigitBox({ digit }) {
-  return (
-    <div style={{
-      width: 44, height: 52, borderRadius: 8,
-      border: '1px solid var(--line)',
-      background: 'var(--surface)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: 26, fontWeight: 700,
-      color: 'var(--text)',
-      letterSpacing: 0,
-      fontVariantNumeric: 'tabular-nums',
-    }}>
-      {digit}
-    </div>
-  );
-}
-
-// 6 OTP digit boxes showing a code
 function CodeDisplay({ code }) {
-  const digits = (code || '      ').split('');
   return (
     <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-      {digits.map((d, i) => <CodeDigitBox key={i} digit={d} />)}
+      {(code || '      ').split('').map((d, i) => (
+        <div key={i} style={{
+          width: 44, height: 52, borderRadius: 8,
+          border: '1px solid var(--line)',
+          background: 'var(--surface)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 26, fontWeight: 700, color: 'var(--text)',
+          fontVariantNumeric: 'tabular-nums',
+        }}>{d}</div>
+      ))}
     </div>
   );
 }
 
-// ── Send Tab ──────────────────────────────────────────────────────────────────
+// ── Send tab ──────────────────────────────────────────────────────────────────
 
-function SendTab() {
-  const [phase, setPhase] = useState('idle'); // idle|creating|waiting|connecting|sending|done|error
+function SendTab({ onClose }) {
+  const [phase, setPhase] = useState('idle'); // idle | uploading | ready | error
   const [code, setCode] = useState('');
-  const [progress, setProgress] = useState(0);
   const [errMsg, setErrMsg] = useState('');
-  const sessionRef = useRef(null);
 
-  useEffect(() => {
-    return () => { sessionRef.current?.cancel(); };
-  }, []);
+  const reset = () => { setPhase('idle'); setCode(''); setErrMsg(''); };
 
-  const reset = () => {
-    sessionRef.current?.cancel();
-    sessionRef.current = null;
-    setPhase('idle');
-    setCode('');
-    setProgress(0);
+  const handleStart = async () => {
+    setPhase('uploading');
     setErrMsg('');
-  };
-
-  const handleStart = () => {
-    setPhase('creating');
-    setProgress(0);
-    setErrMsg('');
-
-    const payload = JSON.stringify(collectBundle());
-
-    const session = startSend(payload, {
-      onPhase: (p, codeArg, msg) => {
-        setPhase(p);
-        if (codeArg) setCode(String(codeArg));
-        if (msg) setErrMsg(msg);
-      },
-      onProgress: (v) => setProgress(v),
-    });
-
-    sessionRef.current = session;
-    // If code was generated synchronously in startSend, grab it
-    if (session.code) setCode(String(session.code));
+    try {
+      const payload = JSON.stringify(collectBundle());
+      const c = await sendVault(payload);
+      setCode(c);
+      setPhase('ready');
+    } catch (e) {
+      setErrMsg(e.message);
+      setPhase('error');
+    }
   };
 
   return (
@@ -141,87 +90,53 @@ function SendTab() {
       {phase === 'idle' && (
         <>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.6 }}>
-            This device will generate a 6-digit code. Enter it on your other device to receive your vault data.
+            Generate a 6-digit code and enter it on your other device to transfer your vault.
             The code expires in 5 minutes.
           </p>
           <button className="btn-primary" onClick={handleStart} style={{ justifyContent: 'center' }}>
-            <Icon name="repeat" size={14} stroke={1.8} /> Start sync
+            <Icon name="repeat" size={14} stroke={1.8} /> Generate code
           </button>
         </>
       )}
 
-      {phase === 'creating' && (
+      {phase === 'uploading' && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '16px 0' }}>
           <Spinner />
-          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Setting up connection...</span>
+          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Uploading vault...</span>
         </div>
       )}
 
-      {phase === 'waiting' && (
+      {phase === 'ready' && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
           <div style={{ fontSize: 13, color: 'var(--text-dim)', textAlign: 'center' }}>
             Enter this code on your other device
           </div>
           <CodeDisplay code={code} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-faint)', fontSize: 12 }}>
-            <Spinner />
-            Waiting for other device...
+          <div style={{ fontSize: 12, color: 'var(--text-faint)', textAlign: 'center' }}>
+            Expires in 5 minutes
           </div>
-          <button
-            onClick={reset}
-            style={{
-              fontSize: 12, padding: '6px 14px', borderRadius: 6,
-              border: '1px solid var(--line)', background: 'transparent',
-              color: 'var(--text-dim)', cursor: 'pointer',
-            }}
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {phase === 'connecting' && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '16px 0' }}>
-          <Spinner />
-          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Connecting...</span>
-        </div>
-      )}
-
-      {phase === 'sending' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ fontSize: 13, color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Spinner />
-            Sending vault data...
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+            <button
+              onClick={reset}
+              style={{
+                fontSize: 12, padding: '6px 14px', borderRadius: 6,
+                border: '1px solid var(--line)', background: 'transparent',
+                color: 'var(--text-dim)', cursor: 'pointer',
+              }}
+            >
+              New code
+            </button>
+            <button
+              onClick={onClose}
+              style={{
+                fontSize: 12, padding: '6px 14px', borderRadius: 6,
+                border: '1px solid var(--line)', background: 'var(--accent)',
+                color: '#0a0a0a', fontWeight: 600, cursor: 'pointer',
+              }}
+            >
+              Done
+            </button>
           </div>
-          <ProgressBar value={progress} />
-          <div style={{ fontSize: 12, color: 'var(--text-faint)', textAlign: 'right' }}>
-            {Math.round(progress * 100)}%
-          </div>
-        </div>
-      )}
-
-      {phase === 'done' && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '16px 0' }}>
-          <div style={{
-            width: 44, height: 44, borderRadius: '50%',
-            background: 'rgba(110,231,160,0.12)',
-            border: '1px solid rgba(110,231,160,0.3)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--positive)',
-          }}>
-            <Icon name="check" size={20} stroke={2} />
-          </div>
-          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--positive)' }}>Sync complete</span>
-          <button
-            onClick={reset}
-            style={{
-              fontSize: 12, padding: '6px 14px', borderRadius: 6,
-              border: '1px solid var(--line)', background: 'transparent',
-              color: 'var(--text-dim)', cursor: 'pointer', marginTop: 4,
-            }}
-          >
-            Start another sync
-          </button>
         </div>
       )}
 
@@ -244,89 +159,60 @@ function SendTab() {
   );
 }
 
-// ── Receive Tab ───────────────────────────────────────────────────────────────
+// ── Receive tab ───────────────────────────────────────────────────────────────
 
 function ReceiveTab() {
-  const [phase, setPhase] = useState('idle'); // idle|fetching|connecting|receiving|confirm|done|error
+  const [phase, setPhase] = useState('idle'); // idle | fetching | confirm | done | error
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
-  const [progress, setProgress] = useState(0);
   const [errMsg, setErrMsg] = useState('');
   const [bundle, setBundle] = useState(null);
-  const sessionRef = useRef(null);
   const inputRefs = useRef([]);
 
-  useEffect(() => {
-    return () => { sessionRef.current?.cancel(); };
-  }, []);
-
-  const reset = () => {
-    sessionRef.current?.cancel();
-    sessionRef.current = null;
-    setPhase('idle');
-    setDigits(['', '', '', '', '', '']);
-    setProgress(0);
-    setErrMsg('');
-    setBundle(null);
-  };
+  const reset = () => { setPhase('idle'); setDigits(['', '', '', '', '', '']); setErrMsg(''); setBundle(null); };
 
   const handleDigitChange = (idx, val) => {
-    // accept only digits
     const ch = val.replace(/\D/g, '').slice(-1);
     const next = [...digits];
     next[idx] = ch;
     setDigits(next);
-    if (ch && idx < 5) {
-      inputRefs.current[idx + 1]?.focus();
-    }
+    if (ch && idx < 5) inputRefs.current[idx + 1]?.focus();
   };
 
   const handleDigitKeyDown = (idx, e) => {
-    if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-    if (e.key === 'ArrowLeft' && idx > 0) inputRefs.current[idx - 1]?.focus();
+    if (e.key === 'Backspace' && !digits[idx] && idx > 0) inputRefs.current[idx - 1]?.focus();
+    if (e.key === 'ArrowLeft'  && idx > 0) inputRefs.current[idx - 1]?.focus();
     if (e.key === 'ArrowRight' && idx < 5) inputRefs.current[idx + 1]?.focus();
   };
 
-  const handleDigitPaste = (e) => {
+  const handlePaste = (e) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
     if (!pasted) return;
     const next = [...digits];
     pasted.split('').forEach((ch, i) => { next[i] = ch; });
     setDigits(next);
-    const focusIdx = Math.min(pasted.length, 5);
-    inputRefs.current[focusIdx]?.focus();
+    inputRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
   const isComplete = digits.every(d => d !== '');
-  const codeStr = digits.join('');
 
-  const handleConnect = () => {
+  const handleConnect = async () => {
     if (!isComplete) return;
     setPhase('fetching');
-    setProgress(0);
     setErrMsg('');
-
-    const session = startReceive(codeStr, {
-      onPhase: (p, _codeArg, msg) => {
-        if (p === 'error') { setErrMsg(msg || 'An error occurred.'); }
-        setPhase(p);
-      },
-      onProgress: (v) => setProgress(v),
-      onDone: (b) => {
-        setBundle(b);
-        setPhase('confirm');
-      },
-    });
-    sessionRef.current = session;
+    try {
+      const b = await receiveVault(digits.join(''));
+      setBundle(b);
+      setPhase('confirm');
+    } catch (e) {
+      setErrMsg(e.message);
+      setPhase('error');
+    }
   };
 
   const handleImport = () => {
-    if (bundle) {
-      setPhase('done');
-      setTimeout(() => applyBundle(bundle), 600);
-    }
+    setPhase('done');
+    setTimeout(() => applyBundle(bundle), 600);
   };
 
   return (
@@ -334,12 +220,10 @@ function ReceiveTab() {
       {phase === 'idle' && (
         <>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.6 }}>
-            Enter the 6-digit code shown on your other device to receive its vault data.
+            Enter the 6-digit code from your other device to import its vault.
           </p>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-faint)', marginBottom: 10 }}>
-              Enter sync code
-            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-faint)', marginBottom: 10 }}>Sync code</div>
             <div style={{ display: 'flex', gap: 6 }}>
               {digits.map((d, idx) => (
                 <input
@@ -351,18 +235,14 @@ function ReceiveTab() {
                   value={d}
                   onChange={e => handleDigitChange(idx, e.target.value)}
                   onKeyDown={e => handleDigitKeyDown(idx, e)}
-                  onPaste={handleDigitPaste}
+                  onPaste={handlePaste}
                   style={{
                     width: 44, height: 52, borderRadius: 8,
-                    border: `1px solid ${document.activeElement === inputRefs.current[idx] ? 'var(--accent)' : 'var(--line)'}`,
-                    background: 'var(--surface)',
-                    color: 'var(--text)',
-                    fontSize: 26, fontWeight: 700,
-                    textAlign: 'center',
-                    outline: 'none',
-                    fontVariantNumeric: 'tabular-nums',
-                    caretColor: 'var(--accent)',
-                    transition: 'border-color 0.15s',
+                    border: '1px solid var(--line)',
+                    background: 'var(--surface)', color: 'var(--text)',
+                    fontSize: 26, fontWeight: 700, textAlign: 'center',
+                    outline: 'none', fontVariantNumeric: 'tabular-nums',
+                    caretColor: 'var(--accent)', transition: 'border-color 0.15s',
                   }}
                   onFocus={e => { e.target.style.borderColor = 'var(--accent)'; }}
                   onBlur={e => { e.target.style.borderColor = 'var(--line)'; }}
@@ -376,7 +256,7 @@ function ReceiveTab() {
             onClick={handleConnect}
             style={{ justifyContent: 'center', opacity: isComplete ? 1 : 0.45 }}
           >
-            <Icon name="repeat" size={14} stroke={1.8} /> Connect
+            <Icon name="repeat" size={14} stroke={1.8} /> Import vault
           </button>
         </>
       )}
@@ -384,27 +264,7 @@ function ReceiveTab() {
       {phase === 'fetching' && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '16px 0' }}>
           <Spinner />
-          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Looking up session...</span>
-        </div>
-      )}
-
-      {phase === 'connecting' && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '16px 0' }}>
-          <Spinner />
-          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Connecting...</span>
-        </div>
-      )}
-
-      {phase === 'receiving' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ fontSize: 13, color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Spinner />
-            Receiving vault data...
-          </div>
-          <ProgressBar value={progress} />
-          <div style={{ fontSize: 12, color: 'var(--text-faint)', textAlign: 'right' }}>
-            {Math.round(progress * 100)}%
-          </div>
+          <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>Fetching vault...</span>
         </div>
       )}
 
@@ -412,12 +272,10 @@ function ReceiveTab() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{
             padding: '14px 16px', borderRadius: 10,
-            background: 'var(--surface)',
-            border: '1px solid var(--line)',
+            background: 'var(--surface)', border: '1px solid var(--line)',
             fontSize: 13, color: 'var(--text)', lineHeight: 1.6,
           }}>
-            Ready to import data from your other device.
-            This will replace your current vault and reload the page.
+            Vault received. This will replace your current data and reload the page.
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <button
@@ -445,16 +303,12 @@ function ReceiveTab() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '16px 0' }}>
           <div style={{
             width: 44, height: 44, borderRadius: '50%',
-            background: 'rgba(110,231,160,0.12)',
-            border: '1px solid rgba(110,231,160,0.3)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--positive)',
+            background: 'rgba(110,231,160,0.12)', border: '1px solid rgba(110,231,160,0.3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--positive)',
           }}>
             <Icon name="check" size={20} stroke={2} />
           </div>
-          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--positive)' }}>
-            Imported. Reloading...
-          </span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--positive)' }}>Imported. Reloading...</span>
         </div>
       )}
 
@@ -462,8 +316,7 @@ function ReceiveTab() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{
             padding: '12px 14px', borderRadius: 8,
-            background: 'rgba(255,107,107,0.08)',
-            border: '1px solid rgba(255,107,107,0.2)',
+            background: 'rgba(255,107,107,0.08)', border: '1px solid rgba(255,107,107,0.2)',
             fontSize: 13, color: 'var(--negative)', lineHeight: 1.5,
           }}>
             {errMsg || 'An error occurred.'}
@@ -477,109 +330,68 @@ function ReceiveTab() {
   );
 }
 
-// ── Setup notice (no VITE_SIGNAL_URL) ────────────────────────────────────────
+// ── Setup notice ──────────────────────────────────────────────────────────────
 
 function SetupNotice() {
-  const steps = [
-    'npm i -g wrangler',
-    'wrangler login',
-    'wrangler kv namespace create SIGNALS  # copy the id into wrangler.toml',
-    'wrangler deploy  # copy the worker URL',
-  ];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.7 }}>
-        P2P sync requires a free Cloudflare Worker for signaling.
-        The Worker never sees your vault data — it only exchanges tiny connection tokens.
+        Device sync requires a free Cloudflare Worker. Follow the steps in{' '}
+        <code style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>cloudflare-worker/README.md</code>,
+        then set <code style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>VITE_SIGNAL_URL</code> and rebuild.
       </div>
       <div style={{
-        padding: '16px 18px', borderRadius: 10,
+        padding: '14px 16px', borderRadius: 10,
         background: 'var(--surface)', border: '1px solid var(--line)',
+        fontFamily: 'ui-monospace, monospace', fontSize: 11,
+        color: 'var(--text-dim)', lineHeight: 2,
       }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-dim)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          Setup steps
-        </div>
-        <ol style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {steps.map((s, i) => (
-            <li key={i} style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-              <code style={{
-                background: 'var(--surface-2)', padding: '2px 6px', borderRadius: 4,
-                fontSize: 11, color: 'var(--text-dim)', fontFamily: 'ui-monospace, monospace',
-              }}>{s}</code>
-            </li>
-          ))}
-        </ol>
-        <div style={{ marginTop: 14, fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-          Then create <code style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, color: 'var(--text-dim)' }}>.env.local</code> in the app root:<br />
-          <code style={{
-            background: 'var(--surface-2)', padding: '4px 8px', borderRadius: 4,
-            fontSize: 11, color: 'var(--accent-text)', fontFamily: 'ui-monospace, monospace',
-            display: 'inline-block', marginTop: 6,
-          }}>
-            VITE_SIGNAL_URL=https://coffer-sync.YOUR-NAME.workers.dev
-          </code>
-        </div>
-      </div>
-      <div style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-        See <code style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>cloudflare-worker/README.md</code> in the project for full instructions.
+        <div>cd cloudflare-worker</div>
+        <div>npx wrangler kv namespace create SIGNALS</div>
+        <div>npx wrangler deploy</div>
+        <div style={{ marginTop: 8, color: 'var(--text-faint)' }}># then in .env.production:</div>
+        <div>VITE_SIGNAL_URL=https://coffer-sync.&lt;you&gt;.workers.dev</div>
       </div>
     </div>
   );
 }
 
-// ── Main Modal ────────────────────────────────────────────────────────────────
+// ── Main modal ────────────────────────────────────────────────────────────────
 
-const TABS = [
-  { k: 'send',    label: 'Send' },
-  { k: 'receive', label: 'Receive' },
-];
+const TABS = [{ k: 'send', label: 'Send' }, { k: 'receive', label: 'Receive' }];
 
 export default function SyncModal({ onClose }) {
   const [activeTab, setActiveTab] = useState('send');
-  const configured = !!SIGNAL_URL;
 
   return (
     <ModalShell onClose={onClose} maxWidth={480}>
-      {/* Header */}
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '20px 24px 16px',
-        borderBottom: '1px solid var(--line)',
+        padding: '20px 24px 16px', borderBottom: '1px solid var(--line)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{
-            width: 32, height: 32, borderRadius: 8, flexShrink: 0,
+            width: 32, height: 32, borderRadius: 8,
             background: 'var(--surface)', border: '1px solid var(--line)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--text-dim)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-dim)',
           }}>
             <Icon name="repeat" size={15} stroke={1.5} />
           </div>
           <div>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Device sync</div>
-            <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 1 }}>
-              P2P · encrypted · no cloud
-            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 1 }}>Transfer vault via 6-digit code</div>
           </div>
         </div>
-        <button
-          onClick={onClose}
-          style={{
-            color: 'var(--text-faint)', padding: 4, lineHeight: 0,
-            background: 'none', border: 'none', cursor: 'pointer',
-          }}
-        >
+        <button onClick={onClose} style={{ color: 'var(--text-faint)', padding: 4, lineHeight: 0, background: 'none', border: 'none', cursor: 'pointer' }}>
           <Icon name="close" size={18} stroke={1.5} />
         </button>
       </div>
 
-      {/* Body */}
       <div style={{ padding: '20px 24px 24px' }}>
-        {!configured ? (
-          <SetupNotice />
-        ) : (
+        {!SIGNAL_URL ? <SetupNotice /> : (
           <>
-            {/* Tab switcher */}
             <div style={{
               display: 'flex', gap: 2, marginBottom: 24,
               background: 'var(--surface)', borderRadius: 8,
@@ -591,8 +403,7 @@ export default function SyncModal({ onClose }) {
                   onClick={() => setActiveTab(t.k)}
                   style={{
                     flex: 1, padding: '7px 0', borderRadius: 6,
-                    fontSize: 13, fontWeight: 500, cursor: 'pointer',
-                    border: 'none',
+                    fontSize: 13, fontWeight: 500, cursor: 'pointer', border: 'none',
                     background: activeTab === t.k ? 'var(--surface-2)' : 'transparent',
                     color: activeTab === t.k ? 'var(--text)' : 'var(--text-dim)',
                     transition: 'all 0.15s',
@@ -603,17 +414,11 @@ export default function SyncModal({ onClose }) {
                 </button>
               ))}
             </div>
-
-            {activeTab === 'send' && <SendTab />}
+            {activeTab === 'send'    && <SendTab onClose={onClose} />}
             {activeTab === 'receive' && <ReceiveTab />}
           </>
         )}
       </div>
-
-      {/* Keyframe for spinner — injected once */}
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
     </ModalShell>
   );
 }

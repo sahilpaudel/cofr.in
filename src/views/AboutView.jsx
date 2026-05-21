@@ -390,6 +390,79 @@ function CASPreview() {
   );
 }
 
+function SyncPreview() {
+  const code = '4 8 2 9 1 7'.split(' ');
+  return (
+    <Screen label="Device sync — vault transferred via a 6-digit one-time code">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Sender side */}
+        <div style={{ padding: '14px 16px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--surface-2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 20, height: 20, borderRadius: 5, border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-text)', flexShrink: 0 }}>
+              <Icon name="repeat" size={9} stroke={1.5} />
+            </div>
+            <span style={{ fontSize: 10.5, fontWeight: 500 }}>Source device · Send tab</span>
+          </div>
+          <div style={{ fontSize: 9, color: 'var(--text-faint)', marginBottom: 10, textAlign: 'center' }}>
+            Enter this code on your other device
+          </div>
+          <div style={{ display: 'flex', gap: 4, justifyContent: 'center', marginBottom: 10 }}>
+            {code.map((d, i) => (
+              <div key={i} style={{
+                width: 28, height: 34, borderRadius: 5,
+                border: '1px solid var(--line)',
+                background: 'var(--ink)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 16, fontWeight: 700, color: 'var(--accent-text)',
+                fontVariantNumeric: 'tabular-nums',
+              }}>{d}</div>
+            ))}
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 8.5, color: 'var(--text-faint)' }}>Expires in 5 minutes</div>
+        </div>
+
+        {/* Arrow */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
+          <div style={{ fontSize: 9, color: 'var(--text-faint)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--positive)', display: 'inline-block' }} />
+            HTTPS relay · 5 min TTL
+          </div>
+          <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
+        </div>
+
+        {/* Receiver side */}
+        <div style={{ padding: '14px 16px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--surface-2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 20, height: 20, borderRadius: 5, border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa', flexShrink: 0 }}>
+              <Icon name="download" size={9} stroke={1.5} />
+            </div>
+            <span style={{ fontSize: 10.5, fontWeight: 500 }}>Target device · Receive tab</span>
+          </div>
+          <div style={{ fontSize: 9, color: 'var(--text-faint)', marginBottom: 8 }}>Sync code</div>
+          <div style={{ display: 'flex', gap: 4, marginBottom: 10 }}>
+            {code.map((d, i) => (
+              <div key={i} style={{
+                width: 28, height: 34, borderRadius: 5,
+                border: `1px solid ${i < 4 ? 'var(--accent-text)' : 'var(--line)'}`,
+                background: 'var(--ink)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 16, fontWeight: 700,
+                color: i < 4 ? 'var(--text)' : 'var(--text-faint)',
+                fontVariantNumeric: 'tabular-nums',
+                opacity: i < 4 ? 1 : 0.4,
+              }}>{i < 4 ? d : '·'}</div>
+            ))}
+          </div>
+          <div style={{ fontSize: 9.5, padding: '6px 0', background: 'var(--accent-bg)', color: 'var(--accent-bg-text)', borderRadius: 5, textAlign: 'center', fontWeight: 500, opacity: 0.5 }}>
+            Import vault
+          </div>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
 function ExportPreview() {
   return (
     <Screen label="Export — encrypted migration backup or personal analysis spreadsheet">
@@ -766,6 +839,63 @@ export default function AboutView({ onNavigate }) {
         />
       </div>
 
+      {/* ── Device sync feature ─────────────────────────────────── */}
+      <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+        <FeatureSection
+          eyebrow="Feature · Device Sync"
+          title="Move your vault to another device"
+          body="Tap the sync icon in the top bar, hit Generate code, and enter the 6-digit code on your other device. That's it — your full vault transfers in seconds with no file downloads, no cloud accounts, and no pairing setup."
+          bullets={[
+            'One-time 6-digit code — expires in 5 minutes',
+            'Works between any two devices with a browser',
+            'No account, no pairing, no file to download or upload manually',
+            'Transfers accounts, statements, subscriptions, goals, and family members',
+            'Code-gated: only the device that knows the code can receive the vault',
+          ]}
+          preview={<SyncPreview />}
+        />
+
+        {/* How it stays safe */}
+        <div style={{ marginTop: 48, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+          {[
+            {
+              icon: 'lock',
+              title: 'AES-256-GCM encrypted',
+              body: 'Before leaving your device, the vault is encrypted with a key derived from the 6-digit code using PBKDF2 (100k iterations). The relay only ever stores ciphertext — Cloudflare cannot read your data.',
+            },
+            {
+              icon: 'repeat',
+              title: 'Temporary relay, not storage',
+              body: 'The encrypted blob lives on the relay for at most 5 minutes, then it is automatically deleted. Your vault never persists on any server.',
+            },
+            {
+              icon: 'close',
+              title: 'Relay sees nothing useful',
+              body: 'The relay stores encrypted bytes keyed only by the 6-digit code. No IP addresses, user IDs, or timestamps are retained. Without the code, the ciphertext is indecipherable.',
+            },
+          ].map(c => (
+            <div key={c.title} style={{ padding: '18px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface)' }}>
+              <div style={{ color: 'var(--accent-text)', marginBottom: 10 }}>
+                <Icon name={c.icon} size={16} stroke={1.5} />
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{c.title}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6 }}>{c.body}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Step-by-step */}
+        <div style={{ marginTop: 48, padding: '28px 32px', border: '1px solid var(--line)', borderRadius: 16, background: 'var(--surface)', maxWidth: 600 }}>
+          <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-faint)', marginBottom: 20 }}>How it works</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            <ArchStep n={1} title="Source device uploads the vault"   body="Your vault JSON is uploaded to a temporary relay keyed by the 6-digit code with a 5-minute expiry. No other data is sent." />
+            <ArchStep n={2} title="You enter the code on the target"  body="Open the sync modal on the other device, switch to the Receive tab, and type the 6-digit code." />
+            <ArchStep n={3} title="Target fetches and confirms"       body="The receiving device pulls the vault from the relay over HTTPS, shows you a confirmation prompt, and imports on your approval." />
+            <ArchStep n={4} title="Relay data is gone"                body="The vault is deleted from the relay after 5 minutes regardless. Once received, the data lives only on your devices — never on any server." last />
+          </div>
+        </div>
+      </div>
+
       {/* ── Account types ────────────────────────────────────────── */}
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <Eyebrow>What you can track</Eyebrow>
@@ -900,11 +1030,15 @@ export default function AboutView({ onNavigate }) {
             },
             {
               q: 'Can I access Coffer on multiple devices?',
-              a: 'Not automatically — by design. There\'s no cloud sync. Export a backup from one device and import it on another. Both copies are then independent; updating one doesn\'t update the other.',
+              a: 'Yes — use Device Sync (the repeat icon in the top bar). Generate a 6-digit code on the source device, enter it on the target, and your full vault transfers in seconds. Alternatively, export a backup from one device and import it on another. Either way, the two copies are independent after the transfer; updating one doesn\'t automatically update the other.',
             },
             {
               q: 'What encryption does Coffer use?',
               a: 'AES-256-GCM with a key derived from your vault PIN via PBKDF2 (100,000 iterations, SHA-256 HMAC). Each record is encrypted independently. The derived key is held only in memory and is cleared when you close the tab.',
+            },
+            {
+              q: 'Is the vault data safe during device sync?',
+              a: 'Yes. Before anything leaves your device, the vault is encrypted with AES-256-GCM using a key derived from the 6-digit code via PBKDF2 (100,000 iterations). The relay only receives ciphertext — Cloudflare cannot read your data. The encrypted blob is keyed only by the code, auto-deleted after 5 minutes, and no account, identity, or IP is attached to it. The decryption key exists only on the two devices that know the code.',
             },
             {
               q: 'What if I try to import someone else\'s backup?',
