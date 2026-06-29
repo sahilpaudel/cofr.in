@@ -148,6 +148,19 @@ export const Icons = {
       <circle cx="12" cy="12" r="2" />
     </>
   ),
+  wallet: (
+    <>
+      <path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" />
+      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+      <circle cx="16" cy="13" r="1" fill="currentColor" />
+    </>
+  ),
+  split: (
+    <>
+      <path d="M16 3h5v5M8 3H3v5M3 21h5M21 21h-5" />
+      <path d="M21 3l-7 7M3 3l7 7M3 21l7-7M21 21l-7-7" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 18, stroke = 1.4, fill = 'none', style }) {

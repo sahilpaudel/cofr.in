@@ -19,6 +19,7 @@ import StatementsView from './views/StatementsView.jsx';
 import StatementReportView from './views/StatementReportView.jsx';
 import SubscriptionsView from './views/SubscriptionsView.jsx';
 import GoalsView from './views/GoalsView.jsx';
+import ExpensesView from './views/ExpensesView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
 import TermsView from './views/TermsView.jsx';
 import SyncModal from './components/SyncModal.jsx';
@@ -28,6 +29,7 @@ const PATH_TO_VIEW = {
   '/':              'dashboard',
   '/accounts':      'accounts',
   '/goals':         'goals',
+  '/expenses':      'expenses',
   '/subscriptions': 'subscriptions',
   '/statements':    'statements',
   '/import':        'import',
@@ -39,6 +41,7 @@ const VIEW_TO_PATH = {
   dashboard:      '/',
   accounts:       '/accounts',
   goals:          '/goals',
+  expenses:       '/expenses',
   subscriptions:  '/subscriptions',
   statements:     '/statements',
   import:         '/import',
@@ -234,6 +237,7 @@ export default function App() {
             />
           )}
           {view === 'goals' && <GoalsView accounts={accounts} />}
+          {view === 'expenses' && <ExpensesView />}
           {view === 'subscriptions' && <SubscriptionsView />}
           {view === 'statements' && (
             <StatementsView
