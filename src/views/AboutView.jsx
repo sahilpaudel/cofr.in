@@ -296,6 +296,87 @@ function SubscriptionsPreview() {
   );
 }
 
+function ExpensesPreview() {
+  const DEMO_EXP = [
+    { emoji: '🍔', label: 'Food',      desc: 'Swiggy Order',     amt: 450,  color: '#f97316' },
+    { emoji: '🚗', label: 'Transport', desc: 'Uber — Airport',   amt: 820,  color: '#06b6d4' },
+    { emoji: '🛍️', label: 'Shopping',  desc: 'Amazon',           amt: 2499, color: '#a855f7' },
+    { emoji: '💡', label: 'Bills',     desc: 'Electricity',      amt: 1240, color: '#f59e0b' },
+  ];
+  const total = DEMO_EXP.reduce((s, e) => s + e.amt, 0);
+  const DEMO_SPLITS = [
+    { name: 'Rahul', dir: 'lent', amt: 2500, desc: 'Dinner + cab', days: 38, color: '#8b5cf6' },
+    { name: 'Priya', dir: 'lent', amt: 800,  desc: 'Coffee',       days: 8,  color: '#ec4899' },
+  ];
+  const dayColors = [38, 8].map(d => d > 30 ? '#f97316' : d > 14 ? '#f59e0b' : '#5a5a5a');
+  return (
+    <Screen label="Expenses — daily log, insights, and split tracker">
+      {/* Month header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <span style={{ fontSize: 9, color: 'var(--text-faint)' }}>‹</span>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontFamily: 'Fraunces, serif', fontSize: 13, letterSpacing: '-0.01em' }}>June 2026</div>
+          <div style={{ fontSize: 8.5, color: 'var(--text-faint)' }}>{fmtFull(total)} · {DEMO_EXP.length} expenses</div>
+        </div>
+        <span style={{ fontSize: 9, color: 'var(--line)' }}>›</span>
+      </div>
+
+      {/* Category bar */}
+      <div style={{ display: 'flex', height: 3, borderRadius: 2, overflow: 'hidden', marginBottom: 6 }}>
+        {DEMO_EXP.map(e => <div key={e.label} style={{ flex: e.amt / total, background: e.color }} />)}
+      </div>
+      <div style={{ display: 'flex', gap: 4, overflowX: 'hidden', marginBottom: 10 }}>
+        {DEMO_EXP.slice(0, 3).map(e => (
+          <div key={e.label} style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '3px 6px', borderRadius: 20, background: `${e.color}18`, border: `1px solid ${e.color}44`, flexShrink: 0 }}>
+            <span style={{ fontSize: 9 }}>{e.emoji}</span>
+            <span style={{ fontSize: 8.5, fontWeight: 600, color: e.color }}>₹{e.amt.toLocaleString('en-IN')}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Day accordion row */}
+      <div style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden', marginBottom: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', background: 'var(--surface-2)', borderBottom: '1px solid var(--line)' }}>
+          <span style={{ fontSize: 10, fontWeight: 500 }}>Today</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 10, fontWeight: 600 }}>₹{(450 + 820).toLocaleString('en-IN')}</span>
+            <span style={{ fontSize: 9, color: 'var(--text-faint)' }}>▾</span>
+          </div>
+        </div>
+        {DEMO_EXP.slice(0, 2).map((e, i) => (
+          <div key={e.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderBottom: i === 0 ? '1px solid var(--line-soft)' : 'none' }}>
+            <div style={{ width: 22, height: 22, borderRadius: 5, background: `${e.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>{e.emoji}</div>
+            <span style={{ flex: 1, fontSize: 10 }}>{e.desc}</span>
+            <span style={{ fontSize: 10, fontWeight: 600 }}>₹{e.amt.toLocaleString('en-IN')}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Split section */}
+      <div style={{ fontSize: 8.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-faint)', marginBottom: 6 }}>Split & Owed</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {DEMO_SPLITS.map((s, i) => (
+          <div key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)' }}>
+            <div style={{ width: 26, height: 26, borderRadius: '50%', background: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#fff', flexShrink: 0 }}>
+              {s.name[0]}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ fontSize: 10, fontWeight: 600 }}>{s.name}</span>
+                <span style={{ fontSize: 8, padding: '1px 5px', borderRadius: 20, background: `${dayColors[i]}22`, color: dayColors[i], border: `1px solid ${dayColors[i]}44`, fontWeight: 600 }}>
+                  {s.days}d
+                </span>
+              </div>
+              <div style={{ fontSize: 8.5, color: 'var(--text-faint)' }}>Owes you · {s.desc}</div>
+            </div>
+            <span style={{ fontSize: 10, fontWeight: 600, color: '#6ee7a0' }}>₹{s.amt.toLocaleString('en-IN')}</span>
+          </div>
+        ))}
+      </div>
+    </Screen>
+  );
+}
+
 function GoalsPreview() {
   const goals = [
     { name: 'Emergency Fund',   target: 300000, saved: 142000, color: '#06b6d4', deadline: 'Dec 2026' },
@@ -800,6 +881,25 @@ export default function AboutView({ onNavigate }) {
             'Achieved goals highlighted automatically when you hit 100%',
           ]}
           preview={<GoalsPreview />}
+        />
+      </div>
+
+      {/* ── Expenses + Split feature ─────────────────────────────── */}
+      <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+        <FeatureSection
+          eyebrow="Feature · Expenses & Split"
+          title="Track spending. Settle up."
+          body="Log daily expenses by category and flip through months with the accordion view. The Monthly Insights panel breaks down your spending further — weekly bars, a calendar showing ₹ per day, and a day-of-week pattern to spot habits. The Split & Owed section keeps track of money lent to friends, with a days chip so you never forget who hasn't paid you back."
+          bullets={[
+            'Add expenses with category, description, date, and optional note',
+            'Monthly accordion — days collapse and expand, newest first',
+            'Monthly Insights: weekly spend bars, ₹-per-day calendar, day-of-week chart',
+            'Category breakdown: segmented colour bar + scrollable emoji pills',
+            'Split & Owed: log IOUs, track days outstanding, settle with one tap',
+            'Days chip escalates — amber at 14 d, orange at 30 d, red at 60 d',
+            'Settled IOUs archived and togglable, not deleted',
+          ]}
+          preview={<ExpensesPreview />}
         />
       </div>
 
