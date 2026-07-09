@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { fmtINR } from '../lib/format.js';
+import { fmtINR, fmtCompactINR } from '../lib/format.js';
 import { loadExpenses, upsertExpense, deleteExpense } from '../lib/expenseStore.js';
 import { loadSplits, upsertSplit, settleSplit, deleteSplit } from '../lib/splitStore.js';
 import ExpenseModal, { CATEGORIES } from '../components/ExpenseModal.jsx';
@@ -25,13 +25,7 @@ function monthLabel(year, month) {
   return new Date(year, month, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 }
 
-// Compact ₹ for tight spaces: ₹1.2k, ₹12k, ₹1.2L
-function fmtK(n) {
-  if (!n) return '–';
-  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
-  if (n >= 1000)   return `₹${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
-  return `₹${Math.round(n)}`;
-}
+const fmtK = fmtCompactINR;
 
 // ── shared sub-components ─────────────────────────────────────────────────────
 
@@ -128,7 +122,7 @@ function InsightsPanel({ expenses, year, month }) {
   const peakLabel   = peakDate ? peakDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '–';
 
   // --- weekly buckets (calendar weeks within month, Mon-Sun) ---
-  const weeks = useMemo(() => {
+  const { weeks, maxWeek } = useMemo(() => {
     const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
     const buckets = [];
     let day = 1;
@@ -136,8 +130,6 @@ function InsightsPanel({ expenses, year, month }) {
       const startDay = day;
       const slotOffset = day === 1 ? firstDow : 0;
       const endDay = Math.min(daysInMon, day + (7 - slotOffset) - 1);
-      const startStr = `${year}-${String(month+1).padStart(2,'0')}-${String(startDay).padStart(2,'0')}`;
-      const endStr   = `${year}-${String(month+1).padStart(2,'0')}-${String(endDay).padStart(2,'0')}`;
       let total = 0;
       for (let d = startDay; d <= endDay; d++) {
         const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -146,10 +138,10 @@ function InsightsPanel({ expenses, year, month }) {
       buckets.push({ label: `${startDay}–${endDay}`, total });
       day = endDay + 1;
     }
-    return buckets;
-  }, [expenses, year, month]);
-
-  const maxWeek = Math.max(...weeks.map(w => w.total), 1);
+    let mx = 1;
+    for (const b of buckets) if (b.total > mx) mx = b.total;
+    return { weeks: buckets, maxWeek: mx };
+  }, [expenses, year, month, daysInMon]);
 
   // --- calendar cells ---
   const firstDow  = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -238,7 +230,7 @@ function InsightsPanel({ expenses, year, month }) {
             {weeks.map((wk, i) => {
               const pct = wk.total / maxWeek;
               const barH = Math.max(pct * 52, wk.total > 0 ? 4 : 0);
-              const isMax = wk.total === Math.max(...weeks.map(w => w.total)) && wk.total > 0;
+              const isMax = wk.total === maxWeek && wk.total > 0;
               return (
                 <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                   {wk.total > 0 && (

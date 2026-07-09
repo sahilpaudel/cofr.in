@@ -384,7 +384,7 @@ export default function SyncModal({ onClose }) {
             <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 1 }}>Transfer vault via 6-digit code</div>
           </div>
         </div>
-        <button onClick={onClose} style={{ color: 'var(--text-faint)', padding: 4, lineHeight: 0, background: 'none', border: 'none', cursor: 'pointer' }}>
+        <button onClick={onClose} aria-label="Close" style={{ color: 'var(--text-faint)', padding: 4, lineHeight: 0, background: 'none', border: 'none', cursor: 'pointer' }}>
           <Icon name="close" size={18} stroke={1.5} />
         </button>
       </div>

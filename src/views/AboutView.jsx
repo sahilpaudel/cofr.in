@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
+import { fmtCompactINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
 import SiteStats from '../components/SiteStats.jsx';
 
@@ -50,12 +51,7 @@ const TYPE_DESC = {
 
 // ── Utilities ───────────────────────────────────────────────────────
 
-function fmtK(n) {
-  if (n >= 1e7) return `₹${(n / 1e7).toFixed(1)}Cr`;
-  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)}L`;
-  if (n >= 1e3) return `₹${(n / 1e3).toFixed(0)}K`;
-  return `₹${Math.round(n)}`;
-}
+const fmtK = fmtCompactINR;
 function fmtFull(n) {
   return '₹' + Number(n).toLocaleString('en-IN');
 }

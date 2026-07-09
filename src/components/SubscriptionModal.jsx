@@ -64,7 +64,7 @@ export default function SubscriptionModal({ subscription = null, onClose, onSave
           <div style={{ fontSize: 16, fontWeight: 500 }}>
             {isEdit ? 'Edit subscription' : 'Add subscription'}
           </div>
-          <button onClick={onClose} style={{ color: 'var(--text-faint)', padding: 4 }}>
+          <button onClick={onClose} aria-label="Close" style={{ color: 'var(--text-faint)', padding: 4 }}>
             <Icon name="close" size={16} stroke={1.5} />
           </button>
         </div>
@@ -88,6 +88,7 @@ export default function SubscriptionModal({ subscription = null, onClose, onSave
               <input
                 style={INPUT}
                 type="number"
+                inputMode="decimal"
                 placeholder="649"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

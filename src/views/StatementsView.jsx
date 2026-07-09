@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { loadStatements, deleteStatement } from '../lib/statementStore.js';
-import { fmtINR } from '../lib/format.js';
+import { fmtINR, fmtCompactINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
 import { CATEGORY_COLORS } from '../lib/categorize.js';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
@@ -26,13 +26,6 @@ function toDueDateISO(raw) {
   return '';
 }
 
-function fmtCompact(n) {
-  if (n >= 1e7) return `₹${(n / 1e7).toFixed(1)}Cr`;
-  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)}L`;
-  if (n >= 1e3) return `₹${(n / 1e3).toFixed(0)}K`;
-  return `₹${Math.round(n)}`;
-}
-
 export default function StatementsView({ onOpen, accounts = [], onAccountUpdate }) {
   const [selectedId, setSelectedId] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -41,6 +34,11 @@ export default function StatementsView({ onOpen, accounts = [], onAccountUpdate 
   const eligible = accounts.filter(a => STATEMENT_TYPES.has(a.type));
   const selected = eligible.find(a => a.id === selectedId) || null;
   const statements = loadStatements();
+  const accountMap = useMemo(() => {
+    const m = {};
+    for (const a of accounts) m[a.id] = a;
+    return m;
+  }, [accounts]);
 
   const bankStatements  = statements.filter(s => s.accountType === 'bank');
   const ccStatements    = statements.filter(s => s.accountType === 'creditCard');
@@ -162,9 +160,9 @@ export default function StatementsView({ onOpen, accounts = [], onAccountUpdate 
 
       {/* Saved statements — split by type */}
       <div key={refreshKey}>
-        <StatementSection label="Bank" list={bankStatements} onOpen={onOpen} accounts={accounts} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
-        <StatementSection label="Credit card" list={ccStatements} onOpen={onOpen} accounts={accounts} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
-        <StatementSection label="Other" list={otherStatements} onOpen={onOpen} accounts={accounts} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
+        <StatementSection label="Bank" list={bankStatements} onOpen={onOpen} accounts={accounts} accountMap={accountMap} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
+        <StatementSection label="Credit card" list={ccStatements} onOpen={onOpen} accounts={accounts} accountMap={accountMap} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
+        <StatementSection label="Other" list={otherStatements} onOpen={onOpen} accounts={accounts} accountMap={accountMap} onAccountUpdate={onAccountUpdate} onDelete={handleDelete} />
       </div>
 
       {statements.length === 0 && (
@@ -178,7 +176,7 @@ export default function StatementsView({ onOpen, accounts = [], onAccountUpdate 
   );
 }
 
-function StatementSection({ label, list, onOpen, accounts, onAccountUpdate, onDelete }) {
+function StatementSection({ label, list, onOpen, accounts, accountMap, onAccountUpdate, onDelete }) {
   if (list.length === 0) return null;
   return (
     <div style={{ marginBottom: 28 }}>
@@ -190,7 +188,7 @@ function StatementSection({ label, list, onOpen, accounts, onAccountUpdate, onDe
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {list.map(s => (
-          <StatementCard key={s.id} s={s} onOpen={onOpen} accounts={accounts} onAccountUpdate={onAccountUpdate} onDelete={onDelete} />
+          <StatementCard key={s.id} s={s} onOpen={onOpen} accounts={accounts} linkedAccount={accountMap[s.accountId]} onAccountUpdate={onAccountUpdate} onDelete={onDelete} />
         ))}
       </div>
     </div>
@@ -296,7 +294,7 @@ function SpendingInsights({ statements, accounts = [] }) {
           {/* Hero grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
             <InsightHero label="Total outflow" value={fmtINR(totalSpend)} accent="#f59e0b" glow span2={false} />
-            <InsightHero label="Avg. transaction" value={fmtCompact(avgTx)} accent="var(--text-dim)" />
+            <InsightHero label="Avg. transaction" value={fmtCompactINR(avgTx)} accent="var(--text-dim)" />
             {totalIncome > 0
               ? <InsightHero label="Total inflow" value={fmtINR(totalIncome)} accent="var(--positive)" />
               : <InsightHero label="Transactions" value={String(debits.length)} accent="var(--text-dim)" />
@@ -591,7 +589,7 @@ function PaidToggle({ paid, onMarkPaid, onMarkUnpaid, canUnpay }) {
 
 /* ── Statement card ─────────────────────────────────────────────── */
 
-function StatementCard({ s, onOpen, accounts = [], onAccountUpdate, onDelete }) {
+function StatementCard({ s, onOpen, accounts = [], linkedAccount, onAccountUpdate, onDelete }) {
   const [locallyPaid, setLocallyPaid] = useState(false);
 
   const txns      = s.transactions || [];
@@ -610,7 +608,6 @@ function StatementCard({ s, onOpen, accounts = [], onAccountUpdate, onDelete }) 
   const isCC    = s.accountType === 'creditCard';
   const due     = summary.totalDue ?? null;
   // Prefer parsed dueDate; fall back to the linked account's stored ISO dueDate
-  const linkedAccount = accounts.find(a => a.id === s.accountId);
   const institution   = linkedAccount?.institution || linkedAccount?.issuer || linkedAccount?.lender || '';
   const dueDate       = summary.dueDate || (linkedAccount?.dueDate
     ? new Date(linkedAccount.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })

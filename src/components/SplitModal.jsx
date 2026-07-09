@@ -55,9 +55,11 @@ export default function SplitModal({ split, onSave, onDelete, onClose }) {
           <span style={{ fontSize: 22, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>₹</span>
           <input
             type="number"
+            inputMode="decimal"
             placeholder="0"
             value={amount}
             onChange={e => setAmount(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && submit()}
             autoFocus
             style={{
               fontSize: 32, fontWeight: 600, fontFamily: 'Fraunces, serif',

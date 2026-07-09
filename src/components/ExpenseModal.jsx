@@ -48,9 +48,11 @@ export default function ExpenseModal({ expense, onSave, onDelete, onClose }) {
           <span style={{ fontSize: 24, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>₹</span>
           <input
             type="number"
+            inputMode="decimal"
             placeholder="0"
             value={amount}
             onChange={e => setAmount(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && submit()}
             autoFocus
             style={{
               fontSize: 36, fontWeight: 600, fontFamily: 'Fraunces, serif',

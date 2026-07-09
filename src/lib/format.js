@@ -16,6 +16,17 @@ export function fmtINR(n, opts = {}) {
   return `${prefix}₹${body.replace('-', '')}`;
 }
 
+// Compact single-line format for tight spaces: ₹1.2k, ₹12k, ₹1.2L, ₹1.2Cr
+export function fmtCompactINR(n) {
+  if (!n) return '–';
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(1)}Cr`;
+  if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(1)}L`;
+  if (abs >= 1e3) return `${sign}₹${(abs / 1e3).toFixed(abs >= 1e4 ? 0 : 1)}k`;
+  return `${sign}₹${Math.round(abs)}`;
+}
+
 export function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -24,4 +35,11 @@ export function fmtDate(iso) {
     month: 'short',
     year: 'numeric',
   });
+}
+
+// Short "12 Jun" style for cards and inline displays
+export function fmtDateShort(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }

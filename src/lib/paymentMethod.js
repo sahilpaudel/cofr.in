@@ -74,27 +74,28 @@ export const METHOD_COLORS = {
 // accounts: full list from MiDinero, used to detect self-transfers.
 // currentAccountId: the account whose statement this transaction belongs to.
 export function detectMethod(txn, accounts = [], currentAccountId = null) {
+  return detectMethodWithSuffixes(txn, buildSelfAccountSuffixes(accounts, currentAccountId));
+}
+
+function detectMethodWithSuffixes(txn, selfSuffixes) {
   const d = txn.description || txn.narration || '';
   let base = 'Other';
   for (const rule of RULES) {
     if (rule.test(d)) { base = rule.key; break; }
   }
-
-  // Only attempt self-transfer detection for transfer-type transactions.
-  if ((base === 'Transfer' || base === 'UPI') && accounts.length) {
-    const suffixes = buildSelfAccountSuffixes(accounts, currentAccountId);
-    if (isSelfTransfer(d, suffixes)) return 'Self Transfer';
+  if ((base === 'Transfer' || base === 'UPI') && selfSuffixes.size) {
+    if (isSelfTransfer(d, selfSuffixes)) return 'Self Transfer';
   }
-
   return base;
 }
 
 // Returns { [method]: { count, total } } for an array of transactions.
 // Pass accounts + currentAccountId to enable self-transfer detection.
 export function groupByMethod(txns, accounts = [], currentAccountId = null) {
+  const suffixes = buildSelfAccountSuffixes(accounts, currentAccountId);
   const map = {};
   for (const t of txns) {
-    const m = detectMethod(t, accounts, currentAccountId);
+    const m = detectMethodWithSuffixes(t, suffixes);
     if (!map[m]) map[m] = { count: 0, total: 0 };
     map[m].count++;
     map[m].total += t.amount;
