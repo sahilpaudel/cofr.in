@@ -26,6 +26,14 @@ function toMonthly(amount, cycle) {
   return amount;
 }
 
+// Advance an ISO date by one billing cycle. Falls back to today when nextDue is empty.
+function advanceByCycle(iso, cycle) {
+  const base = iso ? new Date(iso + 'T00:00:00') : new Date();
+  const step = { yearly: [1, 0, 0], quarterly: [0, 3, 0], monthly: [0, 1, 0] }[cycle] || [0, 1, 0];
+  const d = new Date(base.getFullYear() + step[0], base.getMonth() + step[1], base.getDate() + step[2]);
+  return d.toISOString().slice(0, 10);
+}
+
 function formatDue(nextDue) {
   if (!nextDue) return null;
   const d = new Date(nextDue + 'T00:00:00');
@@ -38,9 +46,18 @@ function formatDue(nextDue) {
   return { label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), color: 'var(--text-faint)' };
 }
 
-function SubscriptionRow({ sub, onClick, onDelete }) {
+function daysUntil(iso) {
+  if (!iso) return null;
+  const d = new Date(iso + 'T00:00:00');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
+
+function SubscriptionRow({ sub, onClick, onDelete, onMarkPaid }) {
   const due = formatDue(sub.nextDue);
   const isInactive = sub.status !== 'active';
+  const diff = daysUntil(sub.nextDue);
+  const canMarkPaid = sub.status === 'active' && diff != null && diff <= 5;
 
   return (
     <div
@@ -92,6 +109,25 @@ function SubscriptionRow({ sub, onClick, onDelete }) {
           {fmtINR(sub.amount)}
         </div>
       </div>
+
+      {/* Mark as paid — advance next-due by one cycle */}
+      {canMarkPaid && (
+        <button
+          onClick={onMarkPaid}
+          title={`Mark paid · advance to next ${CYCLE_LABEL[sub.cycle] || sub.cycle} cycle`}
+          aria-label="Mark paid for this cycle"
+          style={{
+            flexShrink: 0, padding: '4px 6px',
+            color: 'var(--text-faint)', borderRadius: 6,
+            background: 'transparent', border: 'none', cursor: 'pointer',
+            transition: 'color 0.15s',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--positive)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-faint)'; }}
+        >
+          <Icon name="check" size={14} stroke={1.75} />
+        </button>
+      )}
 
       {/* Inline delete */}
       <button
@@ -230,6 +266,13 @@ export default function SubscriptionsView() {
     setModal(null);
   };
 
+  const handleMarkPaid = (id) => {
+    const now = Date.now();
+    persist(subs.map((s) => s.id === id
+      ? { ...s, nextDue: advanceByCycle(s.nextDue, s.cycle), lastPaidAt: now, updatedAt: now }
+      : s));
+  };
+
   const openAddPrefilled = (name, amount, category) => {
     setModal({ name: name || '', amount: amount || '', cycle: 'monthly', category: category || 'other', nextDue: '', status: 'active' });
   };
@@ -257,8 +300,8 @@ export default function SubscriptionsView() {
     return { monthly, yearly: monthly * 12, activeCount: active.length };
   }, [subs]);
 
-  const filtered = useMemo(() => {
-    return subs.filter((s) => {
+  const { filtered, active, paused, cancelled, activeMonthly } = useMemo(() => {
+    const list = subs.filter((s) => {
       if (filter !== 'all' && s.status !== filter) return false;
       if (q && !s.name.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
@@ -270,12 +313,23 @@ export default function SubscriptionsView() {
       if (!b.nextDue) return -1;
       return a.nextDue.localeCompare(b.nextDue);
     });
+    const activeList    = [];
+    const pausedList    = [];
+    const cancelledList = [];
+    let monthly = 0;
+    for (const s of list) {
+      if (s.status === 'active')         { activeList.push(s);    monthly += toMonthly(s.amount, s.cycle); }
+      else if (s.status === 'paused')    { pausedList.push(s); }
+      else if (s.status === 'cancelled') { cancelledList.push(s); }
+    }
+    return {
+      filtered: list,
+      active: activeList,
+      paused: pausedList,
+      cancelled: cancelledList,
+      activeMonthly: monthly,
+    };
   }, [subs, filter, q]);
-
-  const active    = filtered.filter((s) => s.status === 'active');
-  const paused    = filtered.filter((s) => s.status === 'paused');
-  const cancelled = filtered.filter((s) => s.status === 'cancelled');
-  const activeMonthly = active.reduce((sum, s) => sum + toMonthly(s.amount, s.cycle), 0);
 
   const existingNames = useMemo(
     () => new Set(subs.map((s) => s.name.toLowerCase())),
@@ -384,7 +438,7 @@ export default function SubscriptionsView() {
               <SectionLabel label="Active" count={active.length} total={activeMonthly} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {active.map((s) => (
-                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} />
+                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} onMarkPaid={() => handleMarkPaid(s.id)} />
                 ))}
               </div>
             </div>
@@ -394,7 +448,7 @@ export default function SubscriptionsView() {
               <SectionLabel label="Paused" count={paused.length} total={null} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {paused.map((s) => (
-                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} />
+                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} onMarkPaid={() => handleMarkPaid(s.id)} />
                 ))}
               </div>
             </div>
@@ -404,7 +458,7 @@ export default function SubscriptionsView() {
               <SectionLabel label="Cancelled" count={cancelled.length} total={null} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {cancelled.map((s) => (
-                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} />
+                  <SubscriptionRow key={s.id} sub={s} onClick={() => setModal(s)} onDelete={() => handleDelete(s.id)} onMarkPaid={() => handleMarkPaid(s.id)} />
                 ))}
               </div>
             </div>
