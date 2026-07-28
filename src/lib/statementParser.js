@@ -238,7 +238,7 @@ export function parseLoanStatement(text) {
   };
 }
 
-// NSDL/KFintech NPS statement table columns (in order):
+// KFintech (KCRA) NPS statement — single-row table:
 //   No of Contributions | Total Contribution (₹) | Total Withdrawal (₹) |
 //   Deductions due to Charges (₹) | Current Valuation (₹) | Notional Gain/Loss (₹)
 // Data row example: 74 539312.14 0.00 782.78 629305.88 89993.74
@@ -264,14 +264,50 @@ function parseNpsTable(text) {
   return null;
 }
 
+// Protean CRA (formerly NSDL) NPS "Investment Summary" table row.
+// Header labels + column-key line above the values row:
+//   (A)   (B)   (C)   D=(A-B)+C
+//   ₹ 6,46,803.29 75 ₹ 5,39,312.14 ₹ 0.00 ₹ 1,07,491.15
+// Column order (unlike KFintech, no charges column):
+//   Value of Holdings | No of Contributions | Total Contribution |
+//   Total Withdrawal  | Notional Gain/Loss
+function parseNpsProtean(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  // Amount pattern: optional ₹, Indian-formatted number with mandatory decimals.
+  // Requiring decimals in the leading amount prevents matching KFintech's
+  // "count-first" row, which starts with a bare integer.
+  const ROW = /(?:₹\s*)?([\d,]+\.\d{1,2})\s+(\d+)\s+(?:₹\s*)?([\d,]+\.\d{1,2})\s+(?:₹\s*)?([\d,]+\.\d{1,2})\s+(?:₹\s*)?([\d,]+\.\d{1,2})/;
+  const N = (s) => parseFloat(s.replace(/,/g, ''));
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(ROW);
+    if (!m) continue;
+    // Anchor: "Investment Summary" section header or the "(A) (B) (C) D=(A-B)+C" formula line.
+    const above = lines.slice(Math.max(0, i - 40), i).join(' ');
+    if (!/investment\s+summary/i.test(above) && !/\(A\)[\s\S]*\(B\)[\s\S]*\(C\)/i.test(above)) continue;
+    return {
+      currentValuation:  N(m[1]),
+      totalContribution: N(m[3]),
+      totalWithdrawal:   N(m[4]),
+      notionalGainLoss:  N(m[5]),
+    };
+  }
+  return null;
+}
+
 export function parseNpsStatement(text) {
-  const table = parseNpsTable(text);
+  const table = parseNpsTable(text) || parseNpsProtean(text);
   return {
     currentValuation:   table?.currentValuation   ?? null,
     totalContributions: table?.totalContribution  ?? null,
     totalWithdrawal:    table?.totalWithdrawal     ?? null,
     notionalGainLoss:   table?.notionalGainLoss    ?? null,
     statementDate: firstMatch(text, [
+      // Protean: "April 01, 2026   to   July   04, 2026" — check first so it beats
+      // the "as on <date>" pattern which would otherwise grab the NAV date.
+      /([A-Za-z]+\s+\d{1,2},?\s+\d{4}\s+to\s+[A-Za-z]+\s+\d{1,2},?\s+\d{4})/gi,
+      // Protean: "Statement Generation Date : July 04, 2026"
+      /statement\s+generation\s+date\s*:?\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4})/gi,
       /(?:statement\s+period|period)\s*:?\s*([A-Za-z]+\s+\d{4}\s*[-–to]+\s*[A-Za-z]+\s+\d{4})/gi,
       /(?:as\s+(?:on|of|at))\s+(\d{1,2}[-\/\s][A-Za-z]+[-\/\s]\d{2,4})/gi,
       /(?:as\s+(?:on|of|at))\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/gi,
