@@ -689,8 +689,7 @@ export default function AboutView({ onNavigate }) {
           <Accent>Privately</Accent> tracked.
         </h1>
         <p style={{ fontSize: 16, color: 'var(--text-dim)', lineHeight: 1.75, maxWidth: 560, margin: '0 0 36px' }}>
-          Coffer is a personal wealth tracker that lives entirely on your device.
-          No servers. No accounts. No third-party data sharing. Just you and your money, in one quiet place.
+          A wealth tracker that lives on your device. No servers. No accounts. Just you and your money, in one quiet place.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 32 }}>
           {[
@@ -778,13 +777,13 @@ export default function AboutView({ onNavigate }) {
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 32, maxWidth: 620 }}>
           <JourneyStep n={1} title="Create your vault"
-            body="On first use you set a vault PIN — the single key that protects all your data. No email, no sign-up, no account. If you're moving from another device, use Import backup to restore everything from a previous export and skip setup entirely." />
+            body="Pick a PIN — the one key that protects everything. No email, no sign-up. Moving from another device? Import a backup and skip setup entirely." />
           <JourneyStep n={2} title="Add your accounts"
-            body="Pick from 10 account types — bank, credit card, mutual fund, stocks, NPS, crypto, real estate, gold, cash, or loan. Fill in the details, set a nickname, and assign to a family member if needed. Or import your full portfolio in one step via a CAS PDF." />
+            body="Ten account types — bank, credit card, mutual fund, stocks, NPS, crypto, real estate, gold, cash, loan. Or drop in a CAS PDF and let it populate the mutual fund and demat side for you." />
           <JourneyStep n={3} title="Keep balances current"
-            body="Update balances manually any time, upload a PDF statement and let Coffer parse it automatically, or connect Gmail so credit card statements sync their outstanding amount and due date with one click." />
-          <JourneyStep n={4} title="See your full picture"
-            body="The Overview shows your net worth, wealth composition, per-member family breakdown, and CAS holdings. Drill into Accounts for the full list, Statements for spending analysis and transaction history, Subscriptions to track recurring charges, and Goals to set and track savings targets." />
+            body="Type them in, upload a statement PDF, or connect Gmail so credit card dues sync themselves. Whatever's fastest for you." />
+          <JourneyStep n={4} title="See the full picture"
+            body="Overview for the shape of things. Accounts for the full list. Statements for spend patterns. Subscriptions for recurring drains. Goals for what you're saving toward." />
         </div>
       </div>
 
@@ -792,15 +791,15 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Overview"
-          title="Your financial nerve centre"
-          body="The Overview page gives you a real-time snapshot of your net worth, a breakdown of where your wealth lives, a quick look at recently updated accounts, and a dedicated section for CAS-imported holdings."
+          title="One page. Everything at a glance."
+          body="Net worth, where your money lives, and what changed since yesterday — all in one quiet dashboard."
           bullets={[
-            'Net worth updated instantly as balances change',
-            'Composition bar showing wealth split across asset types',
-            'Assets vs. liabilities stat cards at a glance',
-            'Per-member net worth breakdown when family accounts are configured',
-            'Recently updated accounts for quick re-edits',
-            'CAS Holdings section for mutual fund folios and demat accounts',
+            'Live net worth as balances change',
+            'Composition bar across every asset type',
+            'Assets and liabilities side by side',
+            'Per-member breakdown when family is set up',
+            'Recently updated accounts up top',
+            'CAS holdings in their own section',
           ]}
           preview={<DashboardPreview />}
         />
@@ -812,13 +811,12 @@ export default function AboutView({ onNavigate }) {
           flip
           eyebrow="Feature · Accounts"
           title="Every account, one view"
-          body="The Accounts page lists all your financial accounts grouped by type with subtotals at every level. Search, filter by category or family member, and tap any row to edit."
+          body="Grouped by type with running totals. Search across nickname, institution, or type. Tap any row to edit."
           bullets={[
-            'Grouped by account type with type-level and grand totals',
-            'Filter by Assets, Liabilities, or a specific family member',
-            'Full-text search across nickname, institution, and type',
-            'Flat search results or grouped view — switches automatically',
-            'One tap to add a new account of any type',
+            'Grouped by type with running totals',
+            'Filter by asset, liability, or family member',
+            'Search jumps between grouped and flat results',
+            'One tap to add anything new',
           ]}
           preview={<AccountsPreview />}
         />
@@ -828,16 +826,17 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Statements"
-          title="Deep-dive into your spending"
-          body="Upload a PDF statement or pull the latest one directly from Gmail with one click. Coffer parses it locally — extracting balances, due dates, transaction lists, spending categories, and payment method breakdowns — all without sending a single byte to a server."
+          title="Drop the PDF. See the story."
+          body="Upload a statement or pull it straight from Gmail. Coffer reads it in your browser — nothing leaves your device."
           bullets={[
-            'Supports bank, credit card, loan, and NPS statements',
-            'Gmail sync via OAuth — reads only the matching email',
-            'Spending by category: Food, Travel, Shopping, Utilities, and more',
-            'Payment mode breakdown: UPI, credit card, NEFT, ATM',
-            'Credit card due date and outstanding synced to the account automatically',
-            'Password-protected PDFs supported — passwords stored securely',
-            'Cross-statement Spending Insights aggregated from all uploads',
+            'Bank, credit card, and loan PDFs',
+            'NPS statements from both KFintech and Protean CRA',
+            'Gmail sync via read-only OAuth, one click per account',
+            'Categorised spend: Food, Travel, Shopping, Utilities…',
+            'Payment mode split: UPI, card, NEFT, ATM',
+            'CC due amount and due date land back on the account',
+            'Password-protected PDFs remembered per account',
+            'Cross-statement Spending Insights',
           ]}
           preview={<StatementsPreview />}
         />
@@ -848,15 +847,16 @@ export default function AboutView({ onNavigate }) {
         <FeatureSection
           flip
           eyebrow="Feature · Subscriptions"
-          title="Know exactly what you pay every month"
-          body="The Subscriptions page tracks all your recurring payments — streaming services, phone bills, loan EMIs, anything on a regular cycle. See your total monthly outflow and annual cost at a glance."
+          title="Know what leaves your account every month"
+          body="See the monthly and yearly damage. Tick a bill off when it's paid — the next due date rolls forward automatically."
           bullets={[
-            'Add subscriptions manually with amount, frequency, and category',
-            'Monthly and annual total displayed prominently',
-            'Categorised: Entertainment, Utilities, Food, Shopping, and more',
-            'Scan Gmail to detect recurring charges automatically',
-            'Renewal date tracking so you never get surprised',
-            'Mark subscriptions as paused or cancelled',
+            'Monthly total and yearly total, front and centre',
+            'Add anything on a cycle — streaming, EMI, phone bill',
+            'Categorised: entertainment, utilities, food, and more',
+            'Scan Gmail to catch recurring charges you forgot about',
+            'Renewal date warnings before the money leaves',
+            'Mark paid → next date advances by one cycle',
+            'Pause or cancel any time',
           ]}
           preview={<SubscriptionsPreview />}
         />
@@ -866,15 +866,15 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Goals"
-          title="Save towards what matters"
-          body="Set savings targets, link the asset accounts that count toward each goal, and watch your progress update automatically as balances change. Colour-coded cards, deadline tracking, and a summary of how many goals you've achieved."
+          title="Save toward what matters"
+          body="Pick a target, link the accounts that count, and let progress take care of itself."
           bullets={[
-            'Create goals with a name, target amount, and optional deadline',
-            'Link any combination of asset accounts — bank, mutual funds, gold, and more',
-            'Progress bar updates live as linked account balances change',
-            'Colour-code goals to tell them apart at a glance',
-            'Summary cards: total target, saved so far, and goals achieved',
-            'Achieved goals highlighted automatically when you hit 100%',
+            'Name, target, and an optional deadline',
+            'Link any mix of asset accounts',
+            'Progress moves live with balances',
+            'Colour-code goals to tell them apart',
+            'Cards for total target, saved so far, and achieved',
+            'Auto-highlighted the moment you hit 100%',
           ]}
           preview={<GoalsPreview />}
         />
@@ -884,16 +884,16 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Expenses & Split"
-          title="Track spending. Settle up."
-          body="Log daily expenses by category and flip through months with the accordion view. The Monthly Insights panel breaks down your spending further — weekly bars, a calendar showing ₹ per day, and a day-of-week pattern to spot habits. The Split & Owed section keeps track of money lent to friends, with a days chip so you never forget who hasn't paid you back."
+          title="Track the day. Settle with friends."
+          body="Log what you spend, spot the month's shape, and remember exactly who still owes you."
           bullets={[
-            'Add expenses with category, description, date, and optional note',
-            'Monthly accordion — days collapse and expand, newest first',
-            'Monthly Insights: weekly spend bars, ₹-per-day calendar, day-of-week chart',
-            'Category breakdown: segmented colour bar + scrollable emoji pills',
-            'Split & Owed: log IOUs, track days outstanding, settle with one tap',
-            'Days chip escalates — amber at 14 d, orange at 30 d, red at 60 d',
-            'Settled IOUs archived and togglable, not deleted',
+            'Add an expense in seconds — amount, category, note',
+            'Monthly accordion, today opens by default',
+            'Insights: weekly bars, day-of-week chart, ₹-per-day calendar',
+            'Category bar plus quick-scroll emoji pills',
+            'Split & Owed: lent, borrowed, or settled',
+            'Days chip warms up: amber at 14, orange at 30, red at 60',
+            'Settled IOUs archive — they never disappear',
           ]}
           preview={<ExpensesPreview />}
         />
@@ -903,15 +903,15 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Import"
-          title="Bring in your full portfolio instantly"
-          body="Import your CDSL or NSDL Consolidated Account Statement to auto-populate all your mutual fund folios and demat holdings in one step. Or upload individual bank and credit card statement PDFs to start tracking transactions immediately."
+          title="Your whole portfolio in one PDF"
+          body="Drop in your CDSL or NSDL Consolidated Account Statement and every mutual fund folio and demat account shows up. No manual entry."
           bullets={[
-            'CDSL / NSDL CAS PDF auto-creates mutual fund and demat accounts',
-            'Bank, credit card, loan, and NPS statement PDFs all supported',
-            'Gmail sync — one click to pull the latest statement per account',
-            'Password-protected PDFs handled — passwords remembered per account',
-            'CAS holdings appear as a dedicated section on the Overview',
-            'Re-import any time to refresh balances after a new CAS is issued',
+            'CDSL / NSDL CAS auto-creates funds and demat accounts',
+            'Bank, credit card, loan, NPS PDFs work the same way',
+            'Gmail: one click to pull the latest per account',
+            'Passwords remembered per account',
+            'CAS holdings get their own Overview section',
+            'Re-import any time to refresh values',
           ]}
           preview={<CASPreview />}
         />
@@ -922,14 +922,14 @@ export default function AboutView({ onNavigate }) {
         <FeatureSection
           flip
           eyebrow="Feature · Export"
-          title="Your data in any format you need"
-          body="Export a full encrypted backup to migrate to another device, or pull your accounts and transactions into a spreadsheet for personal analysis. Two export modes, three output formats."
+          title="Take it with you, any format"
+          body="Encrypted JSON to migrate to another device, or plain XLSX / CSV for spreadsheets. Your data is always in your hands."
           bullets={[
-            'Migration: encrypted JSON backup — restores everything on any device with your PIN',
-            'XLSX: styled spreadsheet with Accounts, Transactions, and Subscriptions sheets',
-            'CSV: single ZIP file containing all three sheets for Excel, Google Sheets, or Numbers',
-            'Import detects backups from a different vault — blocks silently with a warning',
-            'Download your data before clearing — prompted automatically in the danger flow',
+            'Encrypted JSON backup — restores anywhere with your PIN',
+            'XLSX workbook: Accounts, Transactions, Subscriptions',
+            'CSV ZIP: same three sheets, plain',
+            'Foreign-backup detection blocks accidental overwrites',
+            'Downloads prompted before any destructive action',
           ]}
           preview={<ExportPreview />}
         />
@@ -939,14 +939,14 @@ export default function AboutView({ onNavigate }) {
       <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <FeatureSection
           eyebrow="Feature · Device Sync"
-          title="Move your vault to another device"
-          body="Tap the sync icon in the top bar, hit Generate code, and enter the 6-digit code on your other device. That's it — your full vault transfers in seconds with no file downloads, no cloud accounts, and no pairing setup."
+          title="Six digits. Five minutes. Done."
+          body="Tap sync, generate a code, type it on the other device. Your full vault appears in seconds — no file to shuffle, no account to make."
           bullets={[
-            'One-time 6-digit code — expires in 5 minutes',
-            'Works between any two devices with a browser',
-            'No account, no pairing, no file to download or upload manually',
-            'Transfers accounts, statements, subscriptions, goals, and family members',
-            'Code-gated: only the device that knows the code can receive the vault',
+            'One-time 6-digit code, 5-minute window',
+            'Any two browsers on any two devices',
+            'No account, no pairing dance',
+            'Carries accounts, statements, subscriptions, goals, family',
+            'Only the device with the code can decrypt',
           ]}
           preview={<SyncPreview />}
         />
