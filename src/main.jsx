@@ -3,10 +3,12 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import LockScreen from './components/LockScreen.jsx';
 import LandingPage from './views/LandingPage.jsx';
+import AboutView from './views/AboutView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
 import TermsView from './views/TermsView.jsx';
 import { tryRestoreSession, isVaultInitialized } from './lib/vault.js';
 import { migrateStorage } from './lib/migrate.js';
+import { applyRouteSeo } from './lib/seo.js';
 import './styles/global.css';
 
 // Runs synchronously before React renders — safe because vault reads happen later.
@@ -16,11 +18,18 @@ migrateStorage();
 document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
 
 // Routes that render without a PIN.
-const PUBLIC_PATHS = new Set(['/', '/privacy', '/terms']);
+const PUBLIC_PATHS = new Set(['/', '/about', '/privacy', '/terms']);
 
-function PublicShell({ children }) {
+function PublicShell({ currentPath, children }) {
+  const linkStyle = (target) => ({
+    fontSize: 12,
+    color: currentPath === target ? 'var(--text)' : 'var(--text-faint)',
+    textDecoration: 'none',
+    fontWeight: currentPath === target ? 500 : 400,
+  });
+
   return (
-    <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: 'var(--ink)', color: 'var(--text)' }}>
+    <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: 'var(--ink)', color: 'var(--text)', display: 'flex', flexDirection: 'column' }}>
       <header style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '20px 28px', borderBottom: '1px solid var(--line)',
@@ -28,20 +37,38 @@ function PublicShell({ children }) {
         <a href="/" style={{ fontFamily: 'Fraunces, serif', fontSize: 20, letterSpacing: '-0.03em', textDecoration: 'none', color: 'var(--text)' }}>
           Coffer
         </a>
-        <a href="/" style={{ fontSize: 12, color: 'var(--text-faint)', textDecoration: 'none' }}>
-          ← Back
-        </a>
+        <nav aria-label="Primary" style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+          <a href="/about" style={linkStyle('/about')}>About</a>
+          <a href="/privacy" style={linkStyle('/privacy')}>Privacy</a>
+          <a href="/terms" style={linkStyle('/terms')}>Terms</a>
+          <a
+            href="/dashboard"
+            rel="nofollow"
+            style={{
+              fontSize: 12, fontWeight: 500,
+              padding: '6px 12px', borderRadius: 8,
+              border: '1px solid var(--line)',
+              color: 'var(--text)', textDecoration: 'none',
+            }}
+          >
+            Open app →
+          </a>
+        </nav>
       </header>
-      <div style={{ padding: '0 24px' }}>
+      <main style={{ padding: '0 24px', flex: 1 }}>
         {children}
-      </div>
+      </main>
       <footer style={{
         textAlign: 'center', padding: '24px',
         borderTop: '1px solid var(--line)',
         fontSize: 11, color: 'var(--text-faint)',
-        display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center', opacity: 0.6,
+        display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', opacity: 0.7,
       }}>
         <span>© {new Date().getFullYear()} Coffer</span>
+        <span style={{ color: 'var(--line)' }}>·</span>
+        <a href="/" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Home</a>
+        <span style={{ color: 'var(--line)' }}>·</span>
+        <a href="/about" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>About</a>
         <span style={{ color: 'var(--line)' }}>·</span>
         <a href="/privacy" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Privacy</a>
         <span style={{ color: 'var(--line)' }}>·</span>
@@ -54,10 +81,21 @@ function PublicShell({ children }) {
 function Root() {
   const path = window.location.pathname.replace(/\/$/, '') || '/';
 
+  useEffect(() => {
+    if (PUBLIC_PATHS.has(path)) applyRouteSeo(path);
+  }, [path]);
+
   // ── Public routes — no lock screen ──────────────────────────────────────
   if (PUBLIC_PATHS.has(path)) {
-    if (path === '/privacy') return <PublicShell><PrivacyView /></PublicShell>;
-    if (path === '/terms')   return <PublicShell><TermsView /></PublicShell>;
+    if (path === '/about') {
+      return (
+        <PublicShell currentPath={path}>
+          <AboutView onNavigate={(v) => { window.location.href = v === 'dashboard' ? '/dashboard' : `/${v}`; }} />
+        </PublicShell>
+      );
+    }
+    if (path === '/privacy') return <PublicShell currentPath={path}><PrivacyView /></PublicShell>;
+    if (path === '/terms')   return <PublicShell currentPath={path}><TermsView /></PublicShell>;
     return <LandingPage />;
   }
 
@@ -70,6 +108,7 @@ function ProtectedApp() {
   const [unlocked, setUnlocked] = useState(null);
 
   useEffect(() => {
+    applyRouteSeo(window.location.pathname, 'dashboard');
     if (!isVaultInitialized()) {
       setUnlocked(false);
       return;

@@ -11,52 +11,80 @@
     <meta name="google-adsense-account" content="ca-pub-9367029076082885" />
 
     <!-- Primary -->
-    <title>Coffer — Private Wealth Tracker</title>
-    <meta name="description" content="Track your net worth privately — assets, liabilities, bank accounts, investments, and credit cards in one place. All data stays on your device, forever free." />
+    <title>Coffer — Private Net Worth &amp; Wealth Tracker</title>
+    <meta name="description" content="Track your net worth privately — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, and goals. 100% on-device AES-256 encrypted, forever free." />
     <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Coffer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Coffer" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="canonical" href="https://cofr.in/" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0a0a0a" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content="Coffer" />
     <meta property="og:url" content="https://cofr.in/" />
-    <meta property="og:title" content="Coffer — Private Wealth Tracker" />
-    <meta property="og:description" content="Track your net worth privately — assets, liabilities, bank accounts, investments, and credit cards in one place. All data stays on your device, forever free." />
+    <meta property="og:title" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
+    <meta property="og:description" content="Track your net worth privately — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, and goals. 100% on-device AES-256 encrypted, forever free." />
     <meta property="og:image" content="https://cofr.in/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Coffer — Private Wealth Tracker" />
-    <meta name="twitter:description" content="Track your net worth privately — assets, liabilities, bank accounts, investments, and credit cards in one place. All data stays on your device, forever free." />
+    <meta name="twitter:url" content="https://cofr.in/" />
+    <meta name="twitter:title" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
+    <meta name="twitter:description" content="Track your net worth privately — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, and goals. 100% on-device AES-256 encrypted, forever free." />
     <meta name="twitter:image" content="https://cofr.in/og-image.png" />
+    <meta name="twitter:image:alt" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
 
     <!-- Structured data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Coffer",
-      "url": "https://cofr.in/",
-      "description": "Private, on-device wealth tracker — assets and liabilities in one place.",
-      "applicationCategory": "FinanceApplication",
-      "operatingSystem": "Any",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "featureList": [
-        "Net worth tracking",
-        "Asset and liability management",
-        "Bank account tracking",
-        "Credit card tracking",
-        "Investment tracking",
-        "Local-only private storage",
-        "Bank statement analysis"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Coffer",
+          "url": "https://cofr.in/",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebApplication",
+          "name": "Coffer",
+          "url": "https://cofr.in/",
+          "description": "Private, on-device net worth and personal wealth tracker — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, goals, and subscriptions encrypted locally with AES-256-GCM.",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript. Works in modern desktop and mobile browsers.",
+          "softwareVersion": "0.1.0",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "screenshot": "https://cofr.in/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "INR"
+          },
+          "featureList": [
+            "Net worth tracking across 10 asset and liability types",
+            "Family member net worth breakdown",
+            "PDF and Gmail bank, credit card, loan, and NPS statement analysis",
+            "CDSL and NSDL Consolidated Account Statement (CAS) import",
+            "Expense logging, insights, and split/IOU tracking",
+            "Recurring subscription detection and renewal tracking",
+            "Financial goal tracking linked to asset accounts",
+            "AES-256-GCM on-device vault encryption and 6-digit encrypted device sync",
+            "Encrypted JSON backup and XLSX/CSV spreadsheet export"
+          ]
+        }
       ]
     }
     </script>
@@ -81,7 +109,15 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <main style="max-width:720px;margin:48px auto;padding:0 24px;font-family:system-ui,sans-serif;color:#ededed;background:#0a0a0a;">
+          <h1>Coffer — Your wealth, privately tracked.</h1>
+          <p>Track bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, goals, and subscriptions — 100% on-device with AES-256-GCM encryption and zero servers.</p>
+          <p>JavaScript is required to run the interactive vault. Learn more on <a href="/about">About</a>, <a href="/privacy">Privacy Policy</a>, and <a href="/terms">Terms of Service</a>.</p>
+        </main>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
     <!-- Cloudflare Web Analytics -->
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f9f5405d98684013adc34f0397fecf34"}'></script>

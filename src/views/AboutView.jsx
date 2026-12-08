@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
 import { fmtCompactINR } from '../lib/format.js';
+import { FAQS } from '../lib/seo.js';
 import { Icon } from '../icons/Icon.jsx';
 import SiteStats from '../components/SiteStats.jsx';
 
@@ -637,15 +638,20 @@ function FAQItem({ q, a }) {
   return (
     <div style={{ borderBottom: '1px solid var(--line)' }}>
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         style={{ width: '100%', textAlign: 'left', padding: '16px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, fontWeight: 500 }}
       >
         {q}
         <span style={{ fontSize: 18, color: 'var(--text-faint)', lineHeight: 1, flexShrink: 0, marginLeft: 16, transition: 'transform 0.2s ease', display: 'inline-block', transform: open ? 'rotate(45deg)' : 'rotate(0deg)' }}>+</span>
       </button>
-      {open && (
-        <div style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.7, paddingBottom: 16, maxWidth: 640 }}>{a}</div>
-      )}
+      <div
+        hidden={!open}
+        style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.7, paddingBottom: 16, maxWidth: 640 }}
+      >
+        {a}
+      </div>
     </div>
   );
 }
@@ -1115,60 +1121,11 @@ export default function AboutView({ onNavigate }) {
       </div>
 
       {/* ── FAQ ──────────────────────────────────────────────────── */}
-      <div style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+      <div id="faq" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <Eyebrow>Common questions</Eyebrow>
         <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 32, letterSpacing: '-0.03em', margin: '0 0 36px', lineHeight: 1.15 }}>FAQ</h2>
         <div style={{ maxWidth: 680 }}>
-          {[
-            {
-              q: 'What happens if I clear my browser data?',
-              a: 'Your encrypted data is stored in browser storage. Clearing it will erase everything permanently. Export a backup from the top bar regularly — it\'s a single encrypted JSON file you can re-import on any device or browser.',
-            },
-            {
-              q: 'Can I access Coffer on multiple devices?',
-              a: 'Yes — use Device Sync (the repeat icon in the top bar). Generate a 6-digit code on the source device, enter it on the target, and your full vault transfers in seconds. Alternatively, export a backup from one device and import it on another. Either way, the two copies are independent after the transfer; updating one doesn\'t automatically update the other.',
-            },
-            {
-              q: 'What encryption does Coffer use?',
-              a: 'AES-256-GCM with a key derived from your vault PIN via PBKDF2 (100,000 iterations, SHA-256 HMAC). Each record is encrypted independently. The derived key is held only in memory and is cleared when you close the tab.',
-            },
-            {
-              q: 'Is the vault data safe during device sync?',
-              a: 'Yes. Before anything leaves your device, the vault is encrypted with AES-256-GCM using a key derived from the 6-digit code via PBKDF2 (100,000 iterations). The relay only receives ciphertext — Cloudflare cannot read your data. The encrypted blob is keyed only by the code, auto-deleted after 5 minutes, and no account, identity, or IP is attached to it. The decryption key exists only on the two devices that know the code.',
-            },
-            {
-              q: 'What if I try to import someone else\'s backup?',
-              a: 'Coffer detects vault mismatches by comparing the encrypted salt in the backup against the one on your device. If they differ, import is blocked and you\'re shown a warning. You can download your current data first, then choose to erase and import — after which you\'ll need the original backup\'s PIN to unlock.',
-            },
-            {
-              q: 'Does the Gmail sync store my emails?',
-              a: 'No. Gmail sync uses a standard OAuth flow (read-only scope). It fetches only the matching statement email for the selected account, extracts and parses the PDF attachment locally in your browser, then discards everything. Your Gmail credentials are never stored.',
-            },
-            {
-              q: 'What\'s the difference between the two export formats?',
-              a: 'Migration (JSON) is an encrypted full backup intended for restoring Coffer on another device — it requires your vault PIN to use. Personal Analysis (XLSX or CSV) is an unencrypted spreadsheet for offline analysis in Excel, Google Sheets, or Numbers; it contains all your accounts, transactions, and subscriptions in three sheets.',
-            },
-            {
-              q: 'What is a CAS and how do I import it?',
-              a: 'A Consolidated Account Statement (CAS) is issued by CDSL or NSDL and lists all your mutual fund folios and demat holdings in one PDF. Go to the Import screen, pick the CAS option, and upload the PDF. Coffer will auto-create accounts for each fund folio and demat entry.',
-            },
-            {
-              q: 'Is there a mobile app?',
-              a: 'Coffer runs in any modern browser. On iOS and Android you can add it to your home screen (via Share → Add to Home Screen on iOS, or the browser menu on Android) for a native app-like experience.',
-            },
-            {
-              q: 'What if I forget my vault PIN?',
-              a: 'Without your vault PIN the encrypted data cannot be decrypted — there is no "forgot PIN" flow. If you have a recent backup export and remember the PIN you used when exporting, you can use "Clear all data" and re-import. Otherwise the data is unrecoverable.',
-            },
-            {
-              q: 'Are statement PDFs sent to any server?',
-              a: 'Never. PDFs are processed entirely inside your browser using the pdf.js library. Text is extracted locally, parsed locally, and stored locally in encrypted form. No file is uploaded anywhere.',
-            },
-            {
-              q: 'Can I use Coffer offline?',
-              a: 'Yes. Once the page has loaded, Coffer works completely offline. The only features that require internet are Gmail sync (fetching a statement email) and the initial page load.',
-            },
-          ].map(f => <FAQItem key={f.q} q={f.q} a={f.a} />)}
+          {FAQS.map(f => <FAQItem key={f.q} q={f.q} a={f.a} />)}
         </div>
       </div>
 

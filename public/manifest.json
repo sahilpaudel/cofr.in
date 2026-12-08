@@ -1,10 +1,30 @@
 {
   "name": "Coffer — Private Wealth Tracker",
   "short_name": "Coffer",
-  "description": "Private, on-device wealth tracker — assets and liabilities in one place.",
+  "description": "Private, on-device net worth and personal wealth tracker — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, goals, and subscriptions.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
-  "icons": []
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

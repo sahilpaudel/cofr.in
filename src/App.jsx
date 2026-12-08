@@ -4,6 +4,7 @@ import { mergeImportedAccounts } from './lib/importMerge.js';
 import { loadAccounts, saveAccounts } from './lib/storage.js';
 import { loadStatement, loadStatements } from './lib/statementStore.js';
 import { loadMembers, saveMembers } from './lib/membersStore.js';
+import { applyRouteSeo } from './lib/seo.js';
 import TopBar from './components/TopBar.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import Footer from './components/Footer.jsx';
@@ -94,6 +95,10 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  useEffect(() => {
+    applyRouteSeo(window.location.pathname, view);
+  }, [view, statementId]);
 
   const navigate = (newView, id = null) => {
     pushPath(newView, id);
