@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Google Search Console verification -->
+    <meta name="google-site-verification" content="HiQoazEK4gDXw5BADNxNFVQ6SknUuP8rELes2KBGe-k" />
+
+    <!-- Google AdSense site ownership verification (ads run on play.cofr.in subdomain) -->
+    <meta name="google-adsense-account" content="ca-pub-9367029076082885" />
+
+    <!-- Primary -->
+    <title>About Coffer — Features, AES-256 Encryption &amp; FAQ</title>
+    <meta name="description" content="Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device." />
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Coffer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Coffer" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="canonical" href="https://cofr.in/about" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content="Coffer" />
+    <meta property="og:url" content="https://cofr.in/about" />
+    <meta property="og:title" content="About Coffer — Features, AES-256 Encryption &amp; FAQ" />
+    <meta property="og:description" content="Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device." />
+    <meta property="og:image" content="https://cofr.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://cofr.in/about" />
+    <meta name="twitter:title" content="About Coffer — Features, AES-256 Encryption &amp; FAQ" />
+    <meta name="twitter:description" content="Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device." />
+    <meta name="twitter:image" content="https://cofr.in/og-image.png" />
+    <meta name="twitter:image:alt" content="Coffer — Private Net Worth &amp; Wealth Tracker" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "About Coffer — Features, AES-256 Encryption & FAQ",
+      "url": "https://cofr.in/about",
+      "description": "Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Coffer",
+          "item": "https://cofr.in/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "About Coffer — Features, AES-256 Encryption & FAQ",
+          "item": "https://cofr.in/about"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What happens if I clear my browser data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your encrypted data is stored in browser storage. Clearing it will erase everything permanently. Export a backup from the top bar regularly — it's a single encrypted JSON file you can re-import on any device or browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I access Coffer on multiple devices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — use Device Sync (the repeat icon in the top bar). Generate a 6-digit code on the source device, enter it on the target, and your full vault transfers in seconds. Alternatively, export a backup from one device and import it on another. Either way, the two copies are independent after the transfer; updating one doesn't automatically update the other."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What encryption does Coffer use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AES-256-GCM with a key derived from your vault PIN via PBKDF2 (100,000 iterations, SHA-256 HMAC). Each record is encrypted independently. The derived key is held only in memory and is cleared when you close the tab."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the vault data safe during device sync?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Before anything leaves your device, the vault is encrypted with AES-256-GCM using a key derived from the 6-digit code via PBKDF2 (100,000 iterations). The relay only receives ciphertext — Cloudflare cannot read your data. The encrypted blob is keyed only by the code, auto-deleted after 5 minutes, and no account, identity, or IP is attached to it. The decryption key exists only on the two devices that know the code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I try to import someone else's backup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Coffer detects vault mismatches by comparing the encrypted salt in the backup against the one on your device. If they differ, import is blocked and you're shown a warning. You can download your current data first, then choose to erase and import — after which you'll need the original backup's PIN to unlock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Gmail sync store my emails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Gmail sync uses a standard OAuth flow (read-only scope). It fetches only the matching statement email for the selected account, extracts and parses the PDF attachment locally in your browser, then discards everything. Your Gmail credentials are never stored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the difference between the two export formats?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Migration (JSON) is an encrypted full backup intended for restoring Coffer on another device — it requires your vault PIN to use. Personal Analysis (XLSX or CSV) is an unencrypted spreadsheet for offline analysis in Excel, Google Sheets, or Numbers; it contains all your accounts, transactions, and subscriptions in three sheets."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a CAS and how do I import it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Consolidated Account Statement (CAS) is issued by CDSL or NSDL and lists all your mutual fund folios and demat holdings in one PDF. Go to the Import screen, pick the CAS option, and upload the PDF. Coffer will auto-create accounts for each fund folio and demat entry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a mobile app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Coffer runs in any modern browser. On iOS and Android you can add it to your home screen (via Share → Add to Home Screen on iOS, or the browser menu on Android) for a native app-like experience."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I forget my vault PIN?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Without your vault PIN the encrypted data cannot be decrypted — there is no \"forgot PIN\" flow. If you have a recent backup export and remember the PIN you used when exporting, you can use \"Clear all data\" and re-import. Otherwise the data is unrecoverable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are statement PDFs sent to any server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. PDFs are processed entirely inside your browser using the pdf.js library. Text is extracted locally, parsed locally, and stored locally in encrypted form. No file is uploaded anywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Coffer offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Once the page has loaded, Coffer works completely offline. The only features that require internet are Gmail sync (fetching a statement email) and the initial page load."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Restore path after GitHub Pages 404 redirect -->
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&');
+          }).join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      }(window.location));
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@300;400;500&family=Geist:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-9Rako98v.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DynkFpki.css">
+  </head>
+  <body>
+    <div id="root">
+      <noscript>
+        <main style="max-width:720px;margin:48px auto;padding:0 24px;font-family:system-ui,sans-serif;color:#ededed;background:#0a0a0a;">
+          <h1>About Coffer — Features, AES-256 Encryption &amp; FAQ</h1>
+          <p>Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device.</p>
+          <h2>Frequently Asked Questions</h2><dl><dt><strong>What happens if I clear my browser data?</strong></dt><dd>Your encrypted data is stored in browser storage. Clearing it will erase everything permanently. Export a backup from the top bar regularly — it's a single encrypted JSON file you can re-import on any device or browser.</dd><dt><strong>Can I access Coffer on multiple devices?</strong></dt><dd>Yes — use Device Sync (the repeat icon in the top bar). Generate a 6-digit code on the source device, enter it on the target, and your full vault transfers in seconds. Alternatively, export a backup from one device and import it on another. Either way, the two copies are independent after the transfer; updating one doesn't automatically update the other.</dd><dt><strong>What encryption does Coffer use?</strong></dt><dd>AES-256-GCM with a key derived from your vault PIN via PBKDF2 (100,000 iterations, SHA-256 HMAC). Each record is encrypted independently. The derived key is held only in memory and is cleared when you close the tab.</dd><dt><strong>Is the vault data safe during device sync?</strong></dt><dd>Yes. Before anything leaves your device, the vault is encrypted with AES-256-GCM using a key derived from the 6-digit code via PBKDF2 (100,000 iterations). The relay only receives ciphertext — Cloudflare cannot read your data. The encrypted blob is keyed only by the code, auto-deleted after 5 minutes, and no account, identity, or IP is attached to it. The decryption key exists only on the two devices that know the code.</dd><dt><strong>What if I try to import someone else's backup?</strong></dt><dd>Coffer detects vault mismatches by comparing the encrypted salt in the backup against the one on your device. If they differ, import is blocked and you're shown a warning. You can download your current data first, then choose to erase and import — after which you'll need the original backup's PIN to unlock.</dd><dt><strong>Does the Gmail sync store my emails?</strong></dt><dd>No. Gmail sync uses a standard OAuth flow (read-only scope). It fetches only the matching statement email for the selected account, extracts and parses the PDF attachment locally in your browser, then discards everything. Your Gmail credentials are never stored.</dd><dt><strong>What's the difference between the two export formats?</strong></dt><dd>Migration (JSON) is an encrypted full backup intended for restoring Coffer on another device — it requires your vault PIN to use. Personal Analysis (XLSX or CSV) is an unencrypted spreadsheet for offline analysis in Excel, Google Sheets, or Numbers; it contains all your accounts, transactions, and subscriptions in three sheets.</dd><dt><strong>What is a CAS and how do I import it?</strong></dt><dd>A Consolidated Account Statement (CAS) is issued by CDSL or NSDL and lists all your mutual fund folios and demat holdings in one PDF. Go to the Import screen, pick the CAS option, and upload the PDF. Coffer will auto-create accounts for each fund folio and demat entry.</dd><dt><strong>Is there a mobile app?</strong></dt><dd>Coffer runs in any modern browser. On iOS and Android you can add it to your home screen (via Share → Add to Home Screen on iOS, or the browser menu on Android) for a native app-like experience.</dd><dt><strong>What if I forget my vault PIN?</strong></dt><dd>Without your vault PIN the encrypted data cannot be decrypted — there is no &quot;forgot PIN&quot; flow. If you have a recent backup export and remember the PIN you used when exporting, you can use &quot;Clear all data&quot; and re-import. Otherwise the data is unrecoverable.</dd><dt><strong>Are statement PDFs sent to any server?</strong></dt><dd>Never. PDFs are processed entirely inside your browser using the pdf.js library. Text is extracted locally, parsed locally, and stored locally in encrypted form. No file is uploaded anywhere.</dd><dt><strong>Can I use Coffer offline?</strong></dt><dd>Yes. Once the page has loaded, Coffer works completely offline. The only features that require internet are Gmail sync (fetching a statement email) and the initial page load.</dd></dl>
+          <nav><a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav>
+        </main>
+      </noscript>
+    </div>
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f9f5405d98684013adc34f0397fecf34"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+  </body>
+</html>
