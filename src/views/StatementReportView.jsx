@@ -295,8 +295,8 @@ function SummarySection({ summary, accountType, totalSpend, totalIncome, transac
 
   if (accountType === 'bank') {
     const withBalance = transactions.filter(t => t.balance != null);
-    const openingBal  = withBalance.length > 0 ? withBalance[0].balance : null;
-    const closingBal  = withBalance.length > 0 ? withBalance[withBalance.length - 1].balance : null;
+    const openingBal  = summary.openingBalance ?? (withBalance.length > 0 ? withBalance[0].balance : null);
+    const closingBal  = summary.closingBalance ?? (withBalance.length > 0 ? withBalance[withBalance.length - 1].balance : null);
     if (openingBal != null) items.push({ label: 'Opening balance', value: fmtINR(openingBal) });
     if (closingBal != null) items.push({ label: 'Closing balance', value: fmtINR(closingBal), accent: 'var(--positive)' });
     if (summary.totalCredits  != null) items.push({ label: 'Total credits',   value: fmtINR(summary.totalCredits),  accent: 'var(--positive)' });

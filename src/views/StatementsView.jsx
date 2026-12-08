@@ -50,10 +50,11 @@ export default function StatementsView({ onOpen, accounts = [], onAccountUpdate 
     (s.transactions || []).some(t => t.type === 'debit')
   );
 
-  const handleStatementData = ({ balance, dueDate }) => {
+  const handleStatementData = ({ balance, dueDate, contributions }) => {
     if (!selected) return;
     const changes = {};
     if (balance != null) changes.balance = balance;
+    if (contributions != null) changes.contributions = contributions;
     if (dueDate) {
       const iso = toDueDateISO(dueDate);
       if (iso) changes.dueDate = iso;

@@ -58,28 +58,42 @@ export default function StatementAnalysis({ account, onViewReport, onStatementDa
 
   // ── Shared: commit a parsed result to storage ────────────────────────────────
   const commitSave = (result, transactions, src) => {
+    let summary = result;
+    if (account.type === 'bank' && summary.closingBalance == null) {
+      const withBalance = transactions.filter(t => t.balance != null);
+      if (withBalance.length > 0) {
+        summary = { ...summary, closingBalance: withBalance[withBalance.length - 1].balance };
+      }
+    }
+
     setSource(src);
-    setReport(result);
+    setReport(summary);
     const saved = saveStatement({
       id: crypto.randomUUID(),
       accountId: account.id || null,
       accountNickname: account.nickname || account.institution || account.issuer || account.lender || account.type,
       accountType: account.type,
       source: src,
-      summary: result,
+      summary,
       transactions,
       savedAt: Date.now(),
     });
     setSavedId(saved.id);
-    setPhase(hasData(result) || transactions.length > 0 ? 'done' : 'empty');
+    setPhase(hasData(summary) || transactions.length > 0 ? 'done' : 'empty');
 
-    if (account.type === 'creditCard' && (result.totalDue != null || result.dueDate)) {
-      onStatementData?.({ balance: result.totalDue ?? null, dueDate: result.dueDate || '' });
+    if (account.type === 'bank' && summary.closingBalance != null) {
+      onStatementData?.({ balance: summary.closingBalance });
     }
-    if (account.type === 'nps' && result.currentValuation != null) {
+    if (account.type === 'creditCard' && (summary.totalDue != null || summary.dueDate)) {
+      onStatementData?.({ balance: summary.totalDue ?? null, dueDate: summary.dueDate || '' });
+    }
+    if (account.type === 'loan' && summary.outstandingPrincipal != null) {
+      onStatementData?.({ balance: summary.outstandingPrincipal });
+    }
+    if (account.type === 'nps' && summary.currentValuation != null) {
       onStatementData?.({
-        balance:       result.currentValuation,
-        contributions: result.totalContributions ?? null,
+        balance:       summary.currentValuation,
+        contributions: summary.totalContributions ?? null,
       });
     }
   };

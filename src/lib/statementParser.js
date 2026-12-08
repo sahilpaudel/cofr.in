@@ -85,8 +85,8 @@ export function parseBankStatement(text) {
       /opening\s+bal(?:ance)?[^₹\d\n]{0,30}([\d,]+\.\d{2})/gi,
     ]),
     closingBalance: firstAmount(text, [
-      new RegExp(`closing\\s+bal(?:ance)?\\s*:?\\s*${AMT}([\\d,]+(?:\\.\\d{1,2})?)`, 'gi'),
-      /closing\s+bal(?:ance)?[^₹\d\n]{0,30}([\d,]+\.\d{2})/gi,
+      new RegExp(`closing\\s+(?:bal(?:ance)?|amount)[^\\S\\n]*:?[^\\S\\n]*(?:₹|C|inr|rs\\.?)?[^\\S\\n]*(?<![.\\d])([\\d,]+(?:\\.\\d{1,2})?)(?![.\\/\\d]|-\\d)`, 'gi'),
+      /closing\s+(?:bal(?:ance)?|amount)[^\n]{0,40}?(?<![.\d])([\d,]+\.\d{2})(?![.\d])/gi,
     ]),
     totalCredits: firstAmount(text, [
       new RegExp(`total\\s+credits?\\s*:?\\s*${AMT}([\\d,]+(?:\\.\\d{1,2})?)`, 'gi'),

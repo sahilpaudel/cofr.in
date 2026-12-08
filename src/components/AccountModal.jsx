@@ -176,7 +176,7 @@ export default function AccountModal({ type, account, members = [], onClose, onS
           <div style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
             <Field
               field={{ k: 'balance', label: 'Current balance', type: 'number', prefix: '₹', hint: 'Optional' }}
-              value={data.balance || ''}
+              value={data.balance ?? ''}
               onChange={v => setField('balance', v)}
             />
           </div>
