@@ -692,10 +692,10 @@ export default function AboutView({ onNavigate }) {
         <Eyebrow>About Coffer</Eyebrow>
         <h1 style={{ fontFamily: 'Fraunces, serif', fontSize: 'clamp(40px, 6vw, 72px)', letterSpacing: '-0.04em', lineHeight: 1.05, margin: '0 0 24px', maxWidth: 700 }}>
           Your finances.<br />
-          <Accent>Privately</Accent> tracked.
+          <Accent>Only</Accent> yours.
         </h1>
         <p style={{ fontSize: 16, color: 'var(--text-dim)', lineHeight: 1.75, maxWidth: 560, margin: '0 0 36px' }}>
-          A wealth tracker that lives on your device. No servers. No accounts. Just you and your money, in one quiet place.
+          A free wealth management platform that lives on your device. No servers. No accounts. Just you and your money, in one quiet place.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 32 }}>
           {[

@@ -4,17 +4,17 @@ export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 
 export const PUBLIC_SEO = {
   '/': {
-    title: 'Coffer — Private Net Worth & Wealth Tracker',
+    title: 'Coffer — Free Wealth Management Platform & Net Worth Tracker',
     description:
-      'Track your net worth privately — bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, and goals. 100% on-device AES-256 encrypted, forever free.',
+      'A free wealth management platform that runs privately on your device. Track net worth, bank accounts, mutual funds, stocks, NPS, cards, loans, and goals.',
     canonical: `${SITE_URL}/`,
     robots: 'index, follow',
     ogType: 'website',
   },
   '/about': {
-    title: 'About Coffer — Features, AES-256 Encryption & FAQ',
+    title: 'About Coffer — Free Wealth Management Platform & Security FAQ',
     description:
-      'Learn how Coffer tracks 10 personal finance account types, analyses bank, credit card, loan, and NPS PDF statements locally, imports CDSL/NSDL CAS, and encrypts everything on-device.',
+      'Explore Coffer, a free on-device wealth management platform with 10 account types, local PDF statement analysis, CAS import, and AES-256 encryption.',
     canonical: `${SITE_URL}/about`,
     robots: 'index, follow',
     ogType: 'website',
@@ -52,6 +52,10 @@ export const VIEW_TITLES = {
 };
 
 export const FAQS = [
+  {
+    q: 'Is Coffer a completely free wealth management platform?',
+    a: 'Yes. Coffer is a 100% free, open-source personal wealth management platform with no subscriptions, no paywalls, and no cloud accounts. Everything runs locally on your device.',
+  },
   {
     q: 'What happens if I clear my browser data?',
     a: "Your encrypted data is stored in browser storage. Clearing it will erase everything permanently. Export a backup from the top bar regularly — it's a single encrypted JSON file you can re-import on any device or browser.",

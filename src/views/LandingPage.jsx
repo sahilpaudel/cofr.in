@@ -77,7 +77,7 @@ export default function LandingPage() {
             border: '1px solid var(--line)', borderRadius: 20,
             padding: '4px 14px', marginBottom: 28,
           }}>
-            Free · Private · On-device
+            Free Wealth Management Platform · On-Device
           </div>
 
           <h1 style={{
@@ -86,16 +86,16 @@ export default function LandingPage() {
             letterSpacing: '-0.04em',
             lineHeight: 1.05,
             margin: '0 0 20px',
-            maxWidth: 640,
+            maxWidth: 680,
           }}>
-            Your wealth, <br />privately tracked.
+            Your wealth, <br />only on your device.
           </h1>
 
           <p style={{
-            fontSize: 16, color: 'var(--text-dim)', maxWidth: 520,
+            fontSize: 16, color: 'var(--text-dim)', maxWidth: 540,
             lineHeight: 1.65, margin: '0 0 36px',
           }}>
-            Coffer is an on-device net worth and personal finance tracker. Track bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, goals, and subscriptions — AES-256 encrypted in your browser with zero servers.
+            Coffer is a free wealth management platform built to run privately on your device. Track bank accounts, mutual funds, stocks, NPS, credit cards, loans, expenses, goals, and subscriptions — AES-256 encrypted in your browser with zero servers.
           </p>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
@@ -148,7 +148,7 @@ export default function LandingPage() {
             fontFamily: 'Fraunces, serif', fontSize: 28, letterSpacing: '-0.03em',
             textAlign: 'center', margin: '0 0 28px', fontWeight: 400,
           }}>
-            Everything in one quiet place
+            A complete wealth management platform in one quiet place
           </h2>
           <div style={{
             display: 'grid',
