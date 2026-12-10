@@ -20,3 +20,6 @@ Reference memory for maintainers and LLMs working in this repository. Every stat
   - `src/lib/statementParser.js` & `src/lib/transactionParser.js` — Summary and transaction extraction from PDF text.
   - `src/lib/parseCas.js` — `pdfjs-dist` text extraction (`extractTextFromBytes`) and CDSL/NSDL CAS parsing.
   - `src/lib/gmail.js` — Google Identity Services OAuth + Gmail REST API statement/CAS/subscription fetching.
+
+## Maintenance Convention
+- Keep `ARCHITECTURE.md` and `DECISION_LOG.md` updated whenever parser formats, storage schemas/migrations, encryption, or sync/Gmail architecture changes (enforced via `AGENTS.md` at the repo root).
