@@ -1,7 +1,9 @@
 import React from 'react';
 import { fmtINR } from '../lib/format.js';
+import { usePrivacy } from '../lib/privacy.jsx';
 
 export default function StatCard({ label, value, accent, sign = '' }) {
+  const { mask } = usePrivacy();
   return (
     <div className="stat">
       <div className="stat-label">
@@ -11,7 +13,7 @@ export default function StatCard({ label, value, accent, sign = '' }) {
         {label}
       </div>
       <div className="stat-value">
-        {sign}{fmtINR(value, { compact: true }).replace('−', '')}
+        {mask(`${Number(value) > 0 ? sign : ''}${fmtINR(value, { compact: true }).replace('−', '')}`)}
       </div>
     </div>
   );

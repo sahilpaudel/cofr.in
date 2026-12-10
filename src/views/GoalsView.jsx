@@ -3,6 +3,7 @@ import ModalShell from '../components/ModalShell.jsx';
 import { loadGoals, saveGoal, deleteGoal } from '../lib/goalsStore.js';
 import { fmtINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
+import { usePrivacy } from '../lib/privacy.jsx';
 
 export const GOAL_COLORS = [
   '#06b6d4', '#84cc16', '#f59e0b', '#f43f5e',
@@ -103,6 +104,7 @@ export default function GoalsView({ accounts = [] }) {
 
 // ── Summary bar ───────────────────────────────────────────────────────────────
 function GoalsSummary({ goals, accounts }) {
+  const { mask } = usePrivacy();
   const totals = useMemo(() => {
     let totalTarget = 0;
     let totalCurrent = 0;
@@ -126,8 +128,8 @@ function GoalsSummary({ goals, accounts }) {
       display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20,
     }}>
       {[
-        { label: 'Total target', value: fmtINR(totals.totalTarget, { compact: true }) },
-        { label: 'Saved so far', value: fmtINR(totals.totalCurrent, { compact: true }), accent: 'var(--positive)' },
+        { label: 'Total target', value: mask(fmtINR(totals.totalTarget, { compact: true })) },
+        { label: 'Saved so far', value: mask(fmtINR(totals.totalCurrent, { compact: true })), accent: 'var(--positive)' },
         { label: 'Goals achieved', value: `${totals.done} / ${totals.total}` },
       ].map(({ label, value, accent }) => (
         <div key={label} style={{
@@ -148,6 +150,7 @@ function GoalsSummary({ goals, accounts }) {
 
 // ── Goal card ─────────────────────────────────────────────────────────────────
 function GoalCard({ goal, accounts, onEdit }) {
+  const { mask } = usePrivacy();
   const linked = accounts.filter(a => (goal.linkedAccountIds || []).includes(a.id));
   const current = linked.reduce((s, a) => s + (parseFloat(a.balance) || 0), 0);
   const pct = Math.min(100, goal.targetAmount > 0 ? (current / goal.targetAmount) * 100 : 0);
@@ -198,10 +201,10 @@ function GoalCard({ goal, accounts, onEdit }) {
       {/* Amounts + deadline */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12 }}>
         <span>
-          <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>{fmtINR(current)}</span>
-          <span style={{ color: 'var(--text-faint)' }}> of {fmtINR(goal.targetAmount)}</span>
+          <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>{mask(fmtINR(current))}</span>
+          <span style={{ color: 'var(--text-faint)' }}> of {mask(fmtINR(goal.targetAmount))}</span>
           {!done && remaining > 0 && (
-            <span style={{ color: 'var(--text-faint)', marginLeft: 8 }}>· {fmtINR(remaining)} to go</span>
+            <span style={{ color: 'var(--text-faint)', marginLeft: 8 }}>· {mask(fmtINR(remaining))} to go</span>
           )}
         </span>
         {deadlineLabel && (

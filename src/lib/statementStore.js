@@ -16,9 +16,10 @@ export function saveStatement(record) {
 
   if (idx >= 0) {
     // Preserve the original id so navigation links stay valid
-    record = { ...record, id: all[idx].id };
+    record = { ...record, id: all[idx].id || record.id || crypto.randomUUID() };
     all[idx] = record;
   } else {
+    if (!record.id) record = { ...record, id: crypto.randomUUID() };
     all.unshift(record);
   }
 
@@ -31,12 +32,16 @@ export function loadStatements() {
     const data = vaultGetRaw(KEY);
     if (data) {
       const parsed = JSON.parse(data);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.map((r, i) => (r && !r.id ? { ...r, id: `${accountKey(r)}:${i}` } : r));
+      }
     }
     const legacy = vaultGetRaw(LEGACY_KEY);
     if (legacy) {
       const parsed = JSON.parse(legacy);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.map((r, i) => (r && !r.id ? { ...r, id: `${accountKey(r)}:${i}` } : r));
+      }
     }
     return [];
   } catch { return []; }

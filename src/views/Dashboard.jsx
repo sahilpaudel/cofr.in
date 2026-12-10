@@ -2,7 +2,10 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
 import { fmtINR, fmtDate } from '../lib/format.js';
 import { loadStatements } from '../lib/statementStore.js';
+import { loadSubscriptions } from '../lib/subscriptionStore.js';
+import { loadPolicies } from '../lib/insuranceStore.js';
 import { importDump, isForeignBackup } from '../lib/storage.js';
+import { usePrivacy } from '../lib/privacy.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ForeignBackupDialog from '../components/ForeignBackupDialog.jsx';
 import StatCard from '../components/StatCard.jsx';
@@ -14,7 +17,11 @@ import SiteStats from '../components/SiteStats.jsx';
 import ExportDialog from '../components/ExportDialog.jsx';
 import { Icon } from '../icons/Icon.jsx';
 
-export default function Dashboard({ totals, accounts, members = [], memberTotals = [], onAdd, onEdit, onImport, onManageFamily, onTour }) {
+export default function Dashboard({
+  totals, accounts, members = [], memberTotals = [],
+  onAdd, onEdit, onImport, onManageFamily, onTour, onNavigate, onOpenStatement,
+}) {
+  const { mask } = usePrivacy();
   const importRef = useRef();
   const [importing, setImporting] = useState(false);
   const [showExport, setShowExport] = useState(false);
@@ -45,24 +52,6 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
     try { importDump(dump); } catch { setImporting(false); }
   };
 
-  if (accounts.length === 0) return (
-    <>
-      <EmptyState
-        onAdd={onAdd}
-        onImport={() => importRef.current?.click()}
-        onManageFamily={onManageFamily}
-        onTour={onTour}
-      />
-      <input ref={importRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleImport} />
-      {foreignBackup && (
-        <ForeignBackupDialog
-          dump={foreignBackup}
-          onCancel={() => setForeignBackup(null)}
-        />
-      )}
-    </>
-  );
-
   const stmtByAccount = useMemo(() => {
     const map = {};
     for (const s of loadStatements()) {
@@ -90,18 +79,152 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
     [accounts]
   );
 
-  const casData = useMemo(() => {
-    const mfAggregate = accounts.find(
-      (a) => a.aggregateKind === 'mutualFund' || a.importKey === 'aggregate:mutualFund'
-    );
-    const dematAccounts = accounts.filter(
-      (a) => a.type === 'stock' && String(a.importKey || '').startsWith('stock:broker:')
-    );
-    return { mfAggregate, dematAccounts };
-  }, [accounts]);
+  const casGroups = useMemo(() => {
+    const mf = accounts
+      .filter((a) => a.aggregateKind === 'mutualFund' || a.importKey === 'aggregate:mutualFund')
+      .map((account) => ({ account, kind: 'mf' }));
+    const demat = accounts
+      .filter((a) => a.type === 'stock' && String(a.importKey || '').startsWith('stock:broker:'))
+      .sort((a, b) => (Number(b.balance) || 0) - (Number(a.balance) || 0))
+      .map((account) => ({ account, kind: 'demat' }));
+
+    const all = [...mf, ...demat];
+    if (all.length === 0) return [];
+
+    if (members.length < 2) {
+      return [{ key: 'solo', member: null, items: all, total: all.reduce((s, x) => s + (Number(x.account.balance) || 0), 0) }];
+    }
+
+    const byMember = new Map();
+    members.forEach((m, i) => byMember.set(m.id, { key: m.id, member: m, isYou: i === 0, items: [], total: 0 }));
+    const unlinked = { key: 'other', member: null, isYou: false, items: [], total: 0 };
+
+    for (const item of all) {
+      const a = item.account;
+      const target = a.ownerId
+        ? (byMember.get(a.ownerId) || unlinked)
+        : byMember.get(members[0].id);
+      target.items.push(item);
+      target.total += Number(a.balance) || 0;
+    }
+
+    return [...byMember.values(), unlinked].filter((g) => g.items.length > 0);
+  }, [accounts, members]);
 
   const assetCount = accounts.filter((a) => ACCOUNT_TYPES[a.type]?.kind === 'asset').length;
   const liabCount = accounts.filter((a) => ACCOUNT_TYPES[a.type]?.kind === 'liability').length;
+
+  const upcomingItems = useMemo(() => {
+    const items = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // 1. Unpaid credit card bills (from account balance or latest statement)
+    for (const a of accounts) {
+      if (a.type !== 'creditCard') continue;
+      const stmt = stmtByAccount[a.id];
+      const bal = a.balance != null && a.balance !== ''
+        ? Number(a.balance)
+        : (stmt?.summary?.totalDue ?? 0);
+      if (!(bal > 0)) continue;
+
+      let days = null;
+      let dueLabel = stmt?.summary?.dueDate || '';
+      if (a.dueDate) {
+        const d = new Date(a.dueDate + 'T00:00:00');
+        if (!isNaN(d)) {
+          days = Math.round((d - today) / 86400000);
+          if (!dueLabel) dueLabel = fmtDate(a.dueDate);
+        }
+      }
+
+      const urgent = days != null && days <= 5;
+      const tag = days == null
+        ? (dueLabel ? `Due ${dueLabel}` : 'Bill due')
+        : days < 0 ? 'Overdue'
+        : days === 0 ? 'Due today'
+        : days === 1 ? 'Due tomorrow'
+        : `Due in ${days}d`;
+
+      items.push({
+        id: `cc-${a.id}`,
+        title: a.nickname || a.issuer || 'Credit card',
+        sub: tag,
+        amount: bal,
+        urgent,
+        overdue: days != null && days < 0,
+        onClick: () => (stmt?.id && onOpenStatement ? onOpenStatement(stmt.id) : onEdit(a)),
+      });
+    }
+
+    // 2. Active subscriptions due within 7 days (or overdue)
+    for (const sub of loadSubscriptions()) {
+      if (sub.status !== 'active' || !sub.nextDue) continue;
+      const d = new Date(sub.nextDue + 'T00:00:00');
+      if (isNaN(d)) continue;
+      const days = Math.round((d - today) / 86400000);
+      if (days > 7) continue;
+
+      const tag = days < 0 ? 'Overdue'
+        : days === 0 ? 'Renews today'
+        : days === 1 ? 'Renews tomorrow'
+        : `Renews in ${days}d`;
+
+      items.push({
+        id: `sub-${sub.id}`,
+        title: sub.name,
+        sub: tag,
+        amount: Number(sub.amount) || 0,
+        urgent: days <= 2,
+        overdue: days < 0,
+        onClick: () => onNavigate?.('subscriptions'),
+      });
+    }
+
+    // 3. Active insurance policies renewing within 30 days (or overdue)
+    for (const pol of loadPolicies()) {
+      if (pol.status === 'lapsed' || !pol.nextRenewal) continue;
+      const d = new Date(pol.nextRenewal + 'T00:00:00');
+      if (isNaN(d)) continue;
+      const days = Math.round((d - today) / 86400000);
+      if (days > 30) continue;
+
+      const tag = days < 0 ? 'Renewal overdue'
+        : days === 0 ? 'Policy renews today'
+        : days === 1 ? 'Policy renews tomorrow'
+        : `Policy renews in ${days}d`;
+
+      items.push({
+        id: `ins-${pol.id}`,
+        title: pol.name,
+        sub: tag,
+        amount: Number(pol.premium) || 0,
+        urgent: days <= 7,
+        overdue: days < 0,
+        onClick: () => onNavigate?.('insurance'),
+      });
+    }
+
+    return items;
+  }, [accounts, stmtByAccount, onEdit, onNavigate, onOpenStatement]);
+
+  if (accounts.length === 0) return (
+    <>
+      <EmptyState
+        onAdd={onAdd}
+        onImport={() => importRef.current?.click()}
+        onManageFamily={onManageFamily}
+        onTour={onTour}
+      />
+      <input ref={importRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleImport} />
+      {foreignBackup && (
+        <ForeignBackupDialog
+          dump={foreignBackup}
+          onCancel={() => setForeignBackup(null)}
+        />
+      )}
+    </>
+  );
 
   return (
     <div className="pt-14 fade">
@@ -148,13 +271,14 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
           <div
             className="rise font-display tabular"
             style={{
-              fontSize: 'clamp(56px, 9vw, 128px)',
+              fontSize: 'clamp(40px, 9vw, 116px)',
               fontWeight: 400,
               letterSpacing: '-0.04em',
               lineHeight: 1,
+              wordBreak: 'break-word',
             }}
           >
-            {fmtINR(totals.net)}
+            {mask(fmtINR(totals.net))}
           </div>
           <div className="mt-6 flex items-center" style={{ gap: 24, fontSize: 13, color: 'var(--text-dim)' }}>
             <span className="flex items-center gap-2">
@@ -174,11 +298,51 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
           </div>
         </div>
 
-        <div className="col-4" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div className="col-4" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <StatCard label="Assets"      value={totals.assets} accent="var(--positive)" />
           <StatCard label="Liabilities" value={totals.liabs}  accent="var(--negative)" sign="−" />
         </div>
       </div>
+
+      {/* Upcoming dues & renewals — only when items exist */}
+      {upcomingItems.length > 0 && (
+        <div className="mt-8" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-faint)', marginBottom: 2 }}>
+            Needs attention
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 10 }}>
+            {upcomingItems.map((item) => {
+              const dotColor = item.overdue ? 'var(--negative)' : item.urgent ? 'var(--amber)' : 'var(--text-faint)';
+              return (
+                <button
+                  key={item.id}
+                  onClick={item.onClick}
+                  className="card-hover"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+                    padding: '12px 16px', borderRadius: 12,
+                    border: `1px solid ${item.overdue ? 'rgba(255,107,107,0.35)' : item.urgent ? 'rgba(245,158,11,0.3)' : 'var(--line)'}`,
+                    background: 'var(--surface)', textAlign: 'left', cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: dotColor, flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.title}
+                      </div>
+                      <div style={{ fontSize: 11, color: dotColor, marginTop: 1 }}>{item.sub}</div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 13.5, fontWeight: 500, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                    {mask(fmtINR(item.amount, { compact: true }))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Family breakdown — only when members are configured */}
       {memberTotals.length > 0 && (
@@ -210,9 +374,9 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
       </div>
 
       {/* CAS Holdings */}
-      {(casData.mfAggregate || casData.dematAccounts.length > 0) && (
-        <div className="mt-12" style={{ borderTop: '1px solid var(--line)', paddingTop: 48 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 20 }}>
+      {casGroups.length > 0 && (
+        <div className="mt-12" style={{ borderTop: '1px solid var(--line)', paddingTop: 32 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
             <div>
               <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: 22, letterSpacing: '-0.02em', margin: 0 }}>
                 CAS Holdings
@@ -228,54 +392,53 @@ export default function Dashboard({ totals, accounts, members = [], memberTotals
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-            {casData.mfAggregate && (
-              <button
-                className="stat card-hover"
-                onClick={() => onEdit(casData.mfAggregate)}
-                style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
-              >
-                <div className="stat-label">
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent-text)', display: 'inline-block' }} />
-                  Mutual Fund Folios
-                  <span style={{
-                    marginLeft: 'auto', fontSize: 9, letterSpacing: '0.12em',
-                    border: '1px solid var(--accent-text)', color: 'var(--accent-text)',
-                    borderRadius: 4, padding: '1px 5px', opacity: 0.7,
-                  }}>CAS</span>
-                </div>
-                <div className="stat-value">{fmtINR(casData.mfAggregate.balance)}</div>
-                {casData.mfAggregate.updatedAt && (
-                  <div style={{ fontSize: 10, color: 'var(--text-faint)', marginTop: 6 }}>
-                    {fmtDate(new Date(casData.mfAggregate.updatedAt).toISOString())}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {casGroups.map((group) => (
+              <div key={group.key}>
+                {group.member && (
+                  <div style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    marginBottom: 8, padding: '0 4px',
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: group.member.color, flexShrink: 0 }} />
+                      <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-dim)' }}>
+                        {group.member.name}{group.isYou ? ' (you)' : ''}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--text-dim)' }}>
+                      {mask(fmtINR(group.total, { compact: true }))}
+                    </span>
                   </div>
                 )}
-              </button>
-            )}
 
-            {casData.dematAccounts.map((a) => (
-              <button
-                key={a.id}
-                className="stat card-hover"
-                onClick={() => onEdit(a)}
-                style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
-              >
-                <div className="stat-label">
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
-                  {a.nickname || a.broker || 'Demat'}
-                  <span style={{
-                    marginLeft: 'auto', fontSize: 9, letterSpacing: '0.12em',
-                    border: '1px solid rgba(251,191,36,0.3)', color: '#fbbf24',
-                    borderRadius: 4, padding: '1px 5px',
-                  }}>CAS</span>
+                <div className="list">
+                  {group.items.map(({ account: a, kind }) => {
+                    const isMf = kind === 'mf';
+                    const title = isMf ? 'Mutual Fund Folios' : (a.nickname || a.broker || 'Demat');
+                    const accent = isMf ? 'var(--accent-text)' : '#fbbf24';
+                    return (
+                      <button key={a.id} className="row" onClick={() => onEdit(a)}>
+                        <div className="row-icon" style={{ color: accent }}>
+                          <Icon name={isMf ? 'mf' : 'stock'} size={16} stroke={1.5} />
+                        </div>
+                        <div className="row-main">
+                          <div className="row-title" style={{ fontWeight: 500 }}>{title}</div>
+                          <div className="row-sub">
+                            {isMf ? 'Mutual funds · CAS' : 'Demat · CAS'}
+                            {a.updatedAt ? ` · ${fmtDate(new Date(a.updatedAt).toISOString())}` : ''}
+                          </div>
+                        </div>
+                        <div className="row-value">
+                          <div className="row-amount tabular" style={{ fontWeight: 500 }}>
+                            {mask(fmtINR(a.balance))}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="stat-value">{fmtINR(a.balance)}</div>
-                {a.updatedAt && (
-                  <div style={{ fontSize: 10, color: 'var(--text-faint)', marginTop: 6 }}>
-                    {fmtDate(new Date(a.updatedAt).toISOString())}
-                  </div>
-                )}
-              </button>
+              </div>
             ))}
           </div>
         </div>

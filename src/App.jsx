@@ -5,6 +5,7 @@ import { loadAccounts, saveAccounts } from './lib/storage.js';
 import { loadStatement, loadStatements } from './lib/statementStore.js';
 import { loadMembers, saveMembers } from './lib/membersStore.js';
 import { applyRouteSeo } from './lib/seo.js';
+import { PrivacyProvider } from './lib/privacy.jsx';
 import TopBar from './components/TopBar.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import Footer from './components/Footer.jsx';
@@ -19,6 +20,7 @@ import ImportView from './views/ImportView.jsx';
 import StatementsView from './views/StatementsView.jsx';
 import StatementReportView from './views/StatementReportView.jsx';
 import SubscriptionsView from './views/SubscriptionsView.jsx';
+import InsuranceView from './views/InsuranceView.jsx';
 import GoalsView from './views/GoalsView.jsx';
 import ExpensesView from './views/ExpensesView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
@@ -32,6 +34,7 @@ const PATH_TO_VIEW = {
   '/goals':         'goals',
   '/expenses':      'expenses',
   '/subscriptions': 'subscriptions',
+  '/insurance':     'insurance',
   '/statements':    'statements',
   '/import':        'import',
   '/about':         'about',
@@ -44,6 +47,7 @@ const VIEW_TO_PATH = {
   goals:          '/goals',
   expenses:       '/expenses',
   subscriptions:  '/subscriptions',
+  insurance:      '/insurance',
   statements:     '/statements',
   import:         '/import',
   about:          '/about',
@@ -117,6 +121,10 @@ export default function App() {
   }, [theme]);
 
   const openReport = (id) => {
+    if (!id) {
+      navigate('statements');
+      return;
+    }
     navigate('statement', id);
     setModal(null);
   };
@@ -193,7 +201,7 @@ export default function App() {
   const openEdit = (account) => setModal({ type: account.type, accountId: account.id });
 
   return (
-    <>
+    <PrivacyProvider>
       <div className="app-shell grain">
         <TopBar
           view={view}
@@ -217,6 +225,8 @@ export default function App() {
               onImport={() => setView('import')}
               onManageFamily={() => setFamilyModal(true)}
               onTour={() => setShowTour(true)}
+              onNavigate={navigate}
+              onOpenStatement={openReport}
             />
           )}
           {view === 'accounts' && (
@@ -226,6 +236,7 @@ export default function App() {
               onAdd={() => setPicker(true)}
               onEdit={openEdit}
               onManageFamily={() => setFamilyModal(true)}
+              onInsurance={() => navigate('insurance')}
             />
           )}
           {view === 'import' && (
@@ -244,6 +255,7 @@ export default function App() {
           {view === 'goals' && <GoalsView accounts={accounts} />}
           {view === 'expenses' && <ExpensesView />}
           {view === 'subscriptions' && <SubscriptionsView />}
+          {view === 'insurance' && <InsuranceView members={members} />}
           {view === 'statements' && (
             <StatementsView
               onOpen={openReport}
@@ -280,6 +292,7 @@ export default function App() {
           onImport={() => { setPicker(false); setView('import'); }}
           onManageFamily={() => { setPicker(false); setFamilyModal(true); }}
           onGoals={() => { setPicker(false); navigate('goals'); }}
+          onInsurance={() => { setPicker(false); navigate('insurance'); }}
         />
       )}
       {modal && (
@@ -309,6 +322,6 @@ export default function App() {
       )}
       {showTour && <Tour onDone={() => setShowTour(false)} />}
       {showSync && <SyncModal onClose={() => setShowSync(false)} />}
-    </>
+    </PrivacyProvider>
   );
 }

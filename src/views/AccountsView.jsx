@@ -4,6 +4,8 @@ import { fmtINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
 import AccountRow from '../components/AccountRow.jsx';
 import { loadStatements } from '../lib/statementStore.js';
+import { loadPolicies, toAnnualPremium } from '../lib/insuranceStore.js';
+import { usePrivacy } from '../lib/privacy.jsx';
 
 // Ordered type keys as defined in ACCOUNT_TYPES
 const TYPE_ORDER = Object.keys(ACCOUNT_TYPES);
@@ -23,7 +25,8 @@ function resolveMember(account, members) {
   return members.find(m => m.id === account.ownerId) || (account.ownerId ? null : members[0]);
 }
 
-export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, members = [] }) {
+export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, onInsurance, members = [] }) {
+  const { mask } = usePrivacy();
   const [filter, setFilter] = useState('all');
   const [memberFilter, setMemberFilter] = useState('all');
   const [q, setQ] = useState('');
@@ -73,6 +76,16 @@ export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, 
 
   const assetCount = accounts.filter(a => ACCOUNT_TYPES[a.type]?.kind === 'asset').length;
   const liabCount  = accounts.filter(a => ACCOUNT_TYPES[a.type]?.kind === 'liability').length;
+
+  const insuranceSummary = useMemo(() => {
+    const active = loadPolicies().filter((p) => p.status !== 'lapsed');
+    if (!active.length) return null;
+    return {
+      count: active.length,
+      cover: active.reduce((s, p) => s + (Number(p.coverage) || 0), 0),
+      annual: active.reduce((s, p) => s + toAnnualPremium(p.premium, p.cycle), 0),
+    };
+  }, []);
 
   // Build grouped data: { type → accounts[] } respecting TYPE_ORDER
   const grouped = useMemo(() => {
@@ -173,7 +186,7 @@ export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, 
                 {item.label}
               </div>
               <div style={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', color: item.color }}>
-                {fmtINR(item.value)}
+                {mask(fmtINR(item.value))}
               </div>
             </div>
           ))}
@@ -289,6 +302,35 @@ export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, 
               members={members}
             />
           )}
+          {insuranceSummary && onInsurance && (
+            <div style={{ marginTop: 8 }}>
+              <button
+                onClick={onInsurance}
+                className="row card-hover"
+                style={{
+                  border: '1px solid var(--line)', borderRadius: 12,
+                  background: 'var(--surface)', justifyContent: 'space-between',
+                }}
+              >
+                <div className="row-icon" style={{ color: 'var(--positive)' }}>
+                  <Icon name="shield" size={16} stroke={1.5} />
+                </div>
+                <div className="row-main">
+                  <div className="row-title" style={{ fontWeight: 500 }}>Insurance &amp; Coverage</div>
+                  <div className="row-sub">
+                    {insuranceSummary.count} {insuranceSummary.count === 1 ? 'policy' : 'policies'}
+                    {insuranceSummary.cover > 0 ? ` · ${mask(fmtINR(insuranceSummary.cover, { compact: true }))} cover` : ''}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: 'var(--text-dim)' }}>
+                    {mask(fmtINR(Math.round(insuranceSummary.annual), { compact: true }))}/yr
+                  </span>
+                  <Icon name="chevronRight" size={14} stroke={1.6} style={{ color: 'var(--text-faint)' }} />
+                </div>
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -297,6 +339,7 @@ export default function AccountsView({ accounts, onAdd, onEdit, onManageFamily, 
 
 /* ── Assets / Liabilities top-level divider ── */
 function KindSection({ label, accentColor, total, groups, onEdit, stmtByAccount, members }) {
+  const { mask } = usePrivacy();
   return (
     <div style={{ marginBottom: 36 }}>
       <div style={{
@@ -311,7 +354,7 @@ function KindSection({ label, accentColor, total, groups, onEdit, stmtByAccount,
           </span>
         </div>
         <span style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: accentColor, letterSpacing: '-0.02em' }}>
-          {fmtINR(total)}
+          {mask(fmtINR(total))}
         </span>
       </div>
       <TypeGroups groups={groups} onEdit={onEdit} stmtByAccount={stmtByAccount} members={members} />
@@ -321,6 +364,7 @@ function KindSection({ label, accentColor, total, groups, onEdit, stmtByAccount,
 
 /* ── Type sub-groups (e.g. Bank accounts, Mutual funds) ── */
 function TypeGroups({ groups, onEdit, stmtByAccount, members = [] }) {
+  const { mask } = usePrivacy();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {groups.map(({ type, items }) => {
@@ -360,7 +404,7 @@ function TypeGroups({ groups, onEdit, stmtByAccount, members = [] }) {
                 </span>
               </div>
               <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--text-dim)', letterSpacing: '-0.01em' }}>
-                {fmtINR(typeTotal)}
+                {mask(fmtINR(typeTotal))}
               </span>
             </div>
 

@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { Icon } from '../icons/Icon.jsx';
+import { usePrivacy } from '../lib/privacy.jsx';
 import ClearDataDialog from './ClearDataDialog.jsx';
 
 const TABS = [
   { k: 'dashboard',     label: 'Overview' },
   { k: 'accounts',      label: 'Accounts' },
   { k: 'expenses',      label: 'Expenses' },
-  { k: 'goals',         label: 'Goals' },
-  { k: 'subscriptions', label: 'Subscriptions' },
   { k: 'statements',    label: 'Statements' },
-  { k: 'about',         label: 'About' },
+  { k: 'subscriptions', label: 'Subscriptions' },
+  { k: 'goals',         label: 'Goals' },
 ];
 
 export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onAbout, onSync }) {
   const [showClear, setShowClear] = useState(false);
+  const { hidden, toggleHidden } = usePrivacy();
 
   return (
     <>
@@ -75,6 +76,23 @@ export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onA
                 <Icon name="repeat" size={14} stroke={1.6} />
               </button>
             )}
+            <button
+              onClick={toggleHidden}
+              title={hidden ? 'Show amounts' : 'Hide amounts'}
+              aria-label={hidden ? 'Show amounts' : 'Hide amounts'}
+              style={{
+                width: 32, height: 32, borderRadius: 8,
+                border: `1px solid ${hidden ? 'var(--accent-text)' : 'var(--line)'}`,
+                background: 'transparent',
+                color: hidden ? 'var(--accent-text)' : 'var(--text-dim)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                transition: 'all 0.2s ease', cursor: 'pointer',
+              }}
+              onMouseEnter={e => { if (!hidden) { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.borderColor = 'var(--text-faint)'; } }}
+              onMouseLeave={e => { if (!hidden) { e.currentTarget.style.color = 'var(--text-dim)'; e.currentTarget.style.borderColor = 'var(--line)'; } }}
+            >
+              <Icon name={hidden ? 'eyeOff' : 'eye'} size={14} stroke={1.6} />
+            </button>
             <button
               onClick={onToggleTheme}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}

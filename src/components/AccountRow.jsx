@@ -2,11 +2,25 @@ import React from 'react';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
 import { fmtINR, fmtDate } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
+import { usePrivacy } from '../lib/privacy.jsx';
 
-function getContext(account, statement) {
+function getContext(account, statement, displayBalance) {
   const { type } = account;
 
   if (type === 'creditCard') {
+    const numBal = Number(displayBalance);
+    const hasBal = displayBalance != null && displayBalance !== '' && !isNaN(numBal);
+
+    if (!hasBal || numBal <= 0) {
+      if (hasBal && numBal === 0 && (account.dueDate || statement?.summary?.totalDue != null)) {
+        return { label: 'Paid', color: 'var(--positive)' };
+      }
+      if (account.limit) {
+        return { label: `Limit ${fmtINR(account.limit, { compact: true })}`, color: 'var(--text-faint)' };
+      }
+      return null;
+    }
+
     // Prefer statement dueDate (raw string), fall back to account ISO dueDate
     const stmtDueDate  = statement?.summary?.dueDate || '';
     const acctDueDate  = account.dueDate || '';
@@ -81,14 +95,22 @@ function getContext(account, statement) {
 }
 
 export default function AccountRow({ account, onClick, compact = false, statement, member }) {
+  const { mask } = usePrivacy();
   const meta = ACCOUNT_TYPES[account.type] || {};
   const isLiab = meta.kind === 'liability';
-  const ctx = getContext(account, statement);
 
   // For CC: a.balance is authoritative when set (0=paid). Fall back to statement totalDue only when unset.
   const displayBalance = account.type === 'creditCard'
     ? (account.balance != null && account.balance !== '' ? account.balance : (statement?.summary?.totalDue ?? account.balance))
     : account.balance;
+
+  const ctx = getContext(account, statement, displayBalance);
+  const numericBal = Number(displayBalance);
+  const hasBal = displayBalance != null && displayBalance !== '' && !isNaN(numericBal);
+  const showMinus = isLiab && hasBal && numericBal > 0;
+  const amountColor = !isLiab
+    ? 'var(--text)'
+    : (hasBal && numericBal > 0 ? 'var(--negative)' : 'var(--text-dim)');
 
   const subParts = [
     meta.label,
@@ -135,10 +157,9 @@ export default function AccountRow({ account, onClick, compact = false, statemen
       <div className="row-value">
         <div
           className="row-amount tabular"
-          style={{ color: isLiab ? 'var(--negative)' : 'var(--text)' }}
+          style={{ color: amountColor }}
         >
-          {isLiab ? '−' : ''}
-          {fmtINR(displayBalance, { compact: true }).replace('−', '')}
+          {mask(`${showMinus ? '−' : ''}${fmtINR(displayBalance, { compact: true }).replace('−', '')}`)}
         </div>
         {!compact && (
           <div className="row-date">

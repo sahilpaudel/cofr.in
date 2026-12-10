@@ -1,8 +1,10 @@
 import React from 'react';
 import { fmtINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
+import { usePrivacy } from '../lib/privacy.jsx';
 
 function MemberCard({ member, assets, liabs, net, isYou }) {
+  const { mask } = usePrivacy();
   return (
     <div style={{
       padding: '14px 16px',
@@ -34,11 +36,11 @@ function MemberCard({ member, assets, liabs, net, isYou }) {
         letterSpacing: '-0.03em', lineHeight: 1,
         color: net < 0 ? 'var(--negative)' : 'var(--text)',
       }}>
-        {fmtINR(net)}
+        {mask(fmtINR(net))}
       </div>
       <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 6, display: 'flex', gap: 10 }}>
-        <span style={{ color: 'var(--positive)' }}>{fmtINR(assets, { compact: true })}</span>
-        {liabs > 0 && <span style={{ color: 'var(--negative)' }}>−{fmtINR(liabs, { compact: true })}</span>}
+        <span style={{ color: 'var(--positive)' }}>{mask(fmtINR(assets, { compact: true }))}</span>
+        {liabs > 0 && <span style={{ color: 'var(--negative)' }}>{mask(`−${fmtINR(liabs, { compact: true })}`)}</span>}
       </div>
     </div>
   );

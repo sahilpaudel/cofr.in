@@ -5,6 +5,7 @@ import { loadSubscriptions, saveSubscriptions } from '../lib/subscriptionStore.j
 import { detectSubscriptionsFromStatements } from '../lib/detectSubscriptions.js';
 import SubscriptionModal from '../components/SubscriptionModal.jsx';
 import { getToken, clearToken, fetchSubscriptionEmails } from '../lib/gmail.js';
+import { usePrivacy } from '../lib/privacy.jsx';
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
@@ -54,6 +55,7 @@ function daysUntil(iso) {
 }
 
 function SubscriptionRow({ sub, onClick, onDelete, onMarkPaid }) {
+  const { mask } = usePrivacy();
   const due = formatDue(sub.nextDue);
   const isInactive = sub.status !== 'active';
   const diff = daysUntil(sub.nextDue);
@@ -106,7 +108,7 @@ function SubscriptionRow({ sub, onClick, onDelete, onMarkPaid }) {
           color: isInactive ? 'var(--text-faint)' : 'var(--text)',
           flexShrink: 0, minWidth: 56, textAlign: 'right',
         }}>
-          {fmtINR(sub.amount)}
+          {mask(fmtINR(sub.amount))}
         </div>
       </div>
 
@@ -148,6 +150,7 @@ function SubscriptionRow({ sub, onClick, onDelete, onMarkPaid }) {
 }
 
 function SectionLabel({ label, count, total }) {
+  const { mask } = usePrivacy();
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -165,7 +168,7 @@ function SectionLabel({ label, count, total }) {
       </div>
       {total != null && (
         <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--text-dim)', letterSpacing: '-0.01em' }}>
-          {fmtINR(total)}<span style={{ color: 'var(--text-faint)', fontSize: 10 }}>/mo</span>
+          {mask(fmtINR(total))}<span style={{ color: 'var(--text-faint)', fontSize: 10 }}>/mo</span>
         </span>
       )}
     </div>
@@ -243,6 +246,7 @@ function CandidateTable({ candidates, existingNames, onAdd }) {
 }
 
 export default function SubscriptionsView() {
+  const { mask } = usePrivacy();
   const [subs, setSubs]           = useState(loadSubscriptions);
   const [modal, setModal]         = useState(null);
   const [filter, setFilter]       = useState('all');
@@ -365,8 +369,8 @@ export default function SubscriptionsView() {
       {totals.monthly > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', marginBottom: 28, border: '1px solid var(--line)', borderRadius: 10, overflow: 'hidden' }}>
           {[
-            { label: 'Monthly spend',   value: fmtINR(Math.round(totals.monthly)), note: '/mo' },
-            { label: 'Yearly spend',    value: fmtINR(Math.round(totals.yearly)),  note: '/yr' },
+            { label: 'Monthly spend',   value: mask(fmtINR(Math.round(totals.monthly))), note: '/mo' },
+            { label: 'Yearly spend',    value: mask(fmtINR(Math.round(totals.yearly))),  note: '/yr' },
             { label: 'Active services', value: String(totals.activeCount),          note: null },
           ].map((item, i, arr) => (
             <div key={item.label} style={{

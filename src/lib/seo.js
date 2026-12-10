@@ -43,6 +43,7 @@ export const VIEW_TITLES = {
   expenses:      'Expenses — Coffer',
   goals:         'Goals — Coffer',
   subscriptions: 'Subscriptions — Coffer',
+  insurance:     'Insurance — Coffer',
   statements:    'Statements — Coffer',
   statement:     'Statement Report — Coffer',
   import:        'Import CAS — Coffer',

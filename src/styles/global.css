@@ -114,6 +114,7 @@ button {
   color: inherit;
   cursor: pointer;
   padding: 0;
+  touch-action: manipulation;
 }
 
 input,
@@ -818,29 +819,75 @@ body[data-modal-open] .bottom-nav { display: none !important; }
 
 .mobile-only { display: none !important; }
 
+/* ─── Responsive form & statement rows ─── */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.txn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.txn-row + .txn-row { border-top: 1px solid var(--line-soft, var(--line)); }
+.txn-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.txn-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 /* ─── Mobile overrides ─── */
 @media (max-width: 640px) {
   .container { padding: 0 16px; }
-  .topbar-inner { padding: 0 16px; gap: 12px; }
+  .topbar-inner { padding: 0 16px; gap: 10px; height: 56px; }
   .mobile-hidden { display: none !important; }
   .mobile-only { display: flex !important; }
+  .hide-mobile { display: none !important; }
   .brand-devanagari { display: none; }
   .btn-icon-label { display: none; }
 
   /* push content above the fixed bottom nav */
-  .pb-32 { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  .pb-32 { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 
   /* prevent iOS rubber-band overscroll */
   main { overscroll-behavior-y: none; }
 
   /* row: tighter on mobile */
-  .row { padding: 12px 14px; gap: 12px; }
+  .row { padding: 12px 14px; gap: 10px; }
   .row-icon { width: 32px; height: 32px; }
   .row-amount { font-size: 13px; }
+  .row-title { font-size: 13px; }
 
-  /* reduce big top padding */
+  /* transaction rows: 2-line layout so descriptions never squish */
+  .txn-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 11px 14px;
+  }
+  .txn-meta {
+    padding-left: 18px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* reduce big spacing on mobile */
   .pt-14 { padding-top: 20px; }
   .pt-24 { padding-top: 28px; }
+  .pb-14 { padding-bottom: 28px; }
+  .mt-12 { margin-top: 32px; }
+  .grid-12 { gap: 20px; }
 
   /* modal: slide up from bottom like a sheet */
   .modal-overlay { padding: 0; align-items: flex-end; }
@@ -849,14 +896,18 @@ body[data-modal-open] .bottom-nav { display: none !important; }
     max-width: 100% !important;
     max-height: 92dvh;
   }
-  .modal-footer { flex-wrap: wrap; gap: 8px; }
+  .modal-header { padding: 20px 18px 16px; }
+  .modal-body { padding: 16px 18px; }
+  .modal-footer { padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); flex-wrap: wrap; gap: 8px; }
+  .modal input, .modal select, .modal textarea { font-size: 16px !important; }
+  .form-grid-2 { grid-template-columns: 1fr; }
 
   /* type picker: single column on very small screens */
   .type-grid-mobile { grid-template-columns: 1fr !important; }
 
   /* stat cards: compact */
-  .stat { padding: 16px; }
-  .stat-value { font-size: 22px; }
+  .stat { padding: 14px; }
+  .stat-value { font-size: 20px; }
 
   /* section header */
   .section-title { font-size: 18px; }
@@ -865,8 +916,9 @@ body[data-modal-open] .bottom-nav { display: none !important; }
   .footer { margin-top: 40px; }
   .footer-inner { gap: 8px; padding: 24px 20px calc(80px + env(safe-area-inset-bottom, 0px)); }
 
-  /* chips: wrap onto multiple lines instead of overflowing */
-  .chips { flex-wrap: wrap; border-radius: 12px; }
+  /* chips: wrap cleanly without overflowing */
+  .chips { flex-wrap: wrap; border-radius: 12px; max-width: 100%; }
+  .chip { padding: 6px 11px; }
 
   /* import card: tighter padding */
   .import-card { padding: 16px; margin-top: 24px; }

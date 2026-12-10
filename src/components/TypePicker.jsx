@@ -16,7 +16,7 @@ function TypeButton({ type, onPick }) {
   );
 }
 
-export default function TypePicker({ onClose, onPick, onImport, onManageFamily, onGoals }) {
+export default function TypePicker({ onClose, onPick, onImport, onManageFamily, onGoals, onInsurance }) {
   return (
     <ModalShell onClose={onClose} maxWidth={640}>
       <div style={{ padding: '28px 28px 16px', flexShrink: 0 }}>
@@ -58,19 +58,35 @@ export default function TypePicker({ onClose, onPick, onImport, onManageFamily, 
           </div>
         </div>
 
-        {onGoals && (
+        {(onGoals || onInsurance) && (
           <div style={{ padding: '0 20px 16px' }}>
-            <div className="eyebrow" style={{ padding: '4px 8px 8px' }}>Plan</div>
-            <button className="type-btn" onClick={onGoals}>
-              <div className="type-btn-icon" style={{ color: '#f59e0b' }}>
-                <Icon name="target" size={15} stroke={1.5} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13 }}>Goals</div>
-                <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 1 }}>Track savings targets</div>
-              </div>
-              <Icon name="arrowRight" size={13} stroke={1.6} />
-            </button>
+            <div className="eyebrow" style={{ padding: '4px 8px 8px' }}>Plan &amp; Protect</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 6 }}>
+              {onGoals && (
+                <button className="type-btn" onClick={onGoals}>
+                  <div className="type-btn-icon" style={{ color: '#f59e0b' }}>
+                    <Icon name="target" size={15} stroke={1.5} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13 }}>Goals</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 1 }}>Track savings targets</div>
+                  </div>
+                  <Icon name="arrowRight" size={13} stroke={1.6} />
+                </button>
+              )}
+              {onInsurance && (
+                <button className="type-btn" onClick={onInsurance}>
+                  <div className="type-btn-icon" style={{ color: 'var(--positive)' }}>
+                    <Icon name="shield" size={15} stroke={1.5} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13 }}>Insurance</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 1 }}>Policies &amp; renewals</div>
+                  </div>
+                  <Icon name="arrowRight" size={13} stroke={1.6} />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
