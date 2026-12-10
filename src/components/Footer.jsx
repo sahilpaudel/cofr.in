@@ -1,6 +1,7 @@
 import React from 'react';
+import { buildErrorMailto } from '../lib/errorReport.js';
 
-export default function Footer({ onAbout }) {
+export default function Footer({ onAbout, onReportError }) {
   return (
     <footer className="footer">
       <div className="footer-inner" style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 6 }}>
@@ -35,6 +36,22 @@ export default function Footer({ onAbout }) {
           <a href="/terms" style={{ fontSize: 11, color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>
             Terms
           </a>
+          <span style={{ color: 'var(--line)' }}>·</span>
+          {onReportError ? (
+            <button
+              onClick={onReportError}
+              style={{ fontSize: 11, color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}
+            >
+              Report an error
+            </button>
+          ) : (
+            <a
+              href={buildErrorMailto()}
+              style={{ fontSize: 11, color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}
+            >
+              Report an error
+            </a>
+          )}
         </div>
       </div>
     </footer>

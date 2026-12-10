@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { getCurrency } from './currency.jsx';
 
 const PrivacyContext = createContext({
   hidden: false,
@@ -24,10 +25,11 @@ export function PrivacyProvider({ children }) {
   const mask = (formatted) => {
     if (!hidden) return formatted;
     if (formatted == null || formatted === '—' || formatted === '–') return formatted;
+    const sym = getCurrency().symbol.trim();
     const str = String(formatted);
-    if (str.startsWith('−') || str.startsWith('-')) return '−₹••••';
-    if (str.startsWith('+')) return '+₹••••';
-    return '₹••••';
+    if (str.startsWith('−') || str.startsWith('-')) return `−${sym}••••`;
+    if (str.startsWith('+')) return `+${sym}••••`;
+    return `${sym}••••`;
   };
 
   return (

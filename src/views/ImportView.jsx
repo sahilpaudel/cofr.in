@@ -415,7 +415,7 @@ export default function ImportView({ onAdd, onImport, existingAccounts = [], mem
                                 )}
                               </span>
                               <span style={{ textAlign: 'right' }}>
-                                ₹{Number(h.balance).toLocaleString('en-IN')}
+                                {fmtINR(Number(h.balance))}
                               </span>
                             </div>
                           );

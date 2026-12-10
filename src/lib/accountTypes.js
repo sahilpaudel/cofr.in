@@ -64,7 +64,7 @@ export const FIELD_SCHEMAS = {
     { k: 'symbol',   label: 'Symbol',          placeholder: 'BTC' },
     { k: 'exchange', label: 'Exchange / wallet', placeholder: 'CoinDCX · Ledger' },
     { k: 'quantity', label: 'Quantity',        type: 'number', step: '0.00000001' },
-    { k: 'balance',  label: 'Current value (INR)', type: 'number', required: true, prefix: '₹' },
+    { k: 'balance',  label: 'Current value', type: 'number', required: true, prefix: '₹' },
   ],
   realestate: [
     { k: 'nickname',      label: 'Property name',   placeholder: 'Bangalore flat', required: true },

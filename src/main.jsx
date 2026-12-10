@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import LockScreen from './components/LockScreen.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import LandingPage from './views/LandingPage.jsx';
 import AboutView from './views/AboutView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
@@ -9,6 +10,7 @@ import TermsView from './views/TermsView.jsx';
 import { tryRestoreSession, isVaultInitialized } from './lib/vault.js';
 import { migrateStorage } from './lib/migrate.js';
 import { applyRouteSeo } from './lib/seo.js';
+import { buildErrorMailto } from './lib/errorReport.js';
 import './styles/global.css';
 
 // Runs synchronously before React renders — safe because vault reads happen later.
@@ -73,6 +75,8 @@ function PublicShell({ currentPath, children }) {
         <a href="/privacy" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Privacy</a>
         <span style={{ color: 'var(--line)' }}>·</span>
         <a href="/terms" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Terms</a>
+        <span style={{ color: 'var(--line)' }}>·</span>
+        <a href={buildErrorMailto()} style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Report an error</a>
       </footer>
     </div>
   );
@@ -128,6 +132,8 @@ function ProtectedApp() {
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <Root />
+    <ErrorBoundary>
+      <Root />
+    </ErrorBoundary>
   </React.StrictMode>
 );

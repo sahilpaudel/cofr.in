@@ -1,7 +1,10 @@
 import React from 'react';
+import { useCurrency } from '../lib/currency.jsx';
 
 export default function Field({ field, value, onChange }) {
+  const { symbol } = useCurrency();
   const id = `f-${field.k}`;
+  const prefix = field.prefix === '₹' ? symbol : field.prefix;
   return (
     <div>
       <label htmlFor={id} className="field-label">
@@ -9,8 +12,8 @@ export default function Field({ field, value, onChange }) {
         {field.required && <span className="field-required">*</span>}
       </label>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        {field.prefix && (
-          <span style={{ fontSize: 14, color: 'var(--text-dim)' }}>{field.prefix}</span>
+        {prefix && (
+          <span style={{ fontSize: 14, color: 'var(--text-dim)' }}>{prefix}</span>
         )}
         {field.type === 'select' ? (
           <select

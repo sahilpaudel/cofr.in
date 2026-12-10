@@ -4,6 +4,7 @@ import Field from './Field.jsx';
 import StatementAnalysis from './StatementAnalysis.jsx';
 import { ACCOUNT_TYPES, FIELD_SCHEMAS } from '../lib/accountTypes.js';
 import { fmtINR } from '../lib/format.js';
+import { useCurrency } from '../lib/currency.jsx';
 import { Icon } from '../icons/Icon.jsx';
 
 function fmtDueDate(iso) {
@@ -15,6 +16,7 @@ function fmtDueDate(iso) {
 
 
 export default function AccountModal({ type, account, members = [], onClose, onSave, onDelete, onUpdate, onViewReport }) {
+  const { symbol } = useCurrency();
   const meta = ACCOUNT_TYPES[type];
   const schema = FIELD_SCHEMAS[type] || [];
   const isEdit = !!account;
@@ -175,7 +177,7 @@ export default function AccountModal({ type, account, members = [], onClose, onS
         {type === 'bank' && (
           <div style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
             <Field
-              field={{ k: 'balance', label: 'Current balance', type: 'number', prefix: '₹', hint: 'Optional' }}
+              field={{ k: 'balance', label: 'Current balance', type: 'number', prefix: symbol, hint: 'Optional' }}
               value={data.balance ?? ''}
               onChange={v => setField('balance', v)}
             />

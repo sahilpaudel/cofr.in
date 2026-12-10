@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ModalShell from './ModalShell.jsx';
+import { useCurrency } from '../lib/currency.jsx';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -11,6 +12,7 @@ const inputStyle = {
 };
 
 export default function SplitModal({ split, onSave, onDelete, onClose }) {
+  const { symbol } = useCurrency();
   const editing = !!split?.id;
   const [name,      setName]      = useState(split?.name || '');
   const [amount,    setAmount]    = useState(split?.amount ? String(split.amount) : '');
@@ -52,7 +54,7 @@ export default function SplitModal({ split, onSave, onDelete, onClose }) {
       {/* Amount */}
       <div style={{ textAlign: 'center', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <span style={{ fontSize: 22, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>₹</span>
+          <span style={{ fontSize: 22, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>{symbol.trim()}</span>
           <input
             type="number"
             inputMode="decimal"

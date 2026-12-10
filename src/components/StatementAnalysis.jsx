@@ -6,6 +6,7 @@ import {
   parseCreditCardStatement,
   parseLoanStatement,
   parseNpsStatement,
+  extractStatementLast4,
   hasData,
 } from '../lib/statementParser.js';
 import { parseTransactions } from '../lib/transactionParser.js';
@@ -22,20 +23,6 @@ const PARSERS = {
   loan: parseLoanStatement,
   nps: parseNpsStatement,
 };
-
-// Extract the last-4 digits of the card/account number printed in the statement.
-function extractLast4FromStatement(text, accountType) {
-  if (accountType === 'creditCard') {
-    // "Credit Card No. 485498XXXXXX2051"
-    const m = /credit\s+card\s+no\.?\s*([0-9X]+)/i.exec(text);
-    if (m) return m[1].replace(/\s/g, '').slice(-4);
-  } else if (accountType === 'bank') {
-    // "Account No. 1234567890" / "A/c No. XXXXXXXX1234"
-    const m = /a(?:ccount)?\s*(?:\/c\s*)?(?:no\.?|number)\s*[:\-]?\s*([0-9X]+)/i.exec(text);
-    if (m) return m[1].replace(/\s/g, '').slice(-4);
-  }
-  return null;
-}
 
 // Return the last-4 of the account's own number field (whatever the user entered).
 function accountLast4(account) {
@@ -81,21 +68,13 @@ export default function StatementAnalysis({ account, onViewReport, onStatementDa
     setSavedId(saved.id);
     setPhase(hasData(summary) || transactions.length > 0 ? 'done' : 'empty');
 
-    if (account.type === 'bank' && summary.closingBalance != null) {
-      onStatementData?.({ balance: summary.closingBalance });
-    }
-    if (account.type === 'creditCard' && (summary.totalDue != null || summary.dueDate)) {
-      onStatementData?.({ balance: summary.totalDue ?? null, dueDate: summary.dueDate || '' });
-    }
-    if (account.type === 'loan' && summary.outstandingPrincipal != null) {
-      onStatementData?.({ balance: summary.outstandingPrincipal });
-    }
-    if (account.type === 'nps' && summary.currentValuation != null) {
-      onStatementData?.({
-        balance:       summary.currentValuation,
-        contributions: summary.totalContributions ?? null,
-      });
-    }
+    const accountPatch = {
+      bank:       () => summary.closingBalance != null && { balance: summary.closingBalance },
+      creditCard: () => (summary.totalDue != null || summary.dueDate) && { balance: summary.totalDue ?? null, dueDate: summary.dueDate || '' },
+      loan:       () => summary.outstandingPrincipal != null && { balance: summary.outstandingPrincipal },
+      nps:        () => summary.currentValuation != null && { balance: summary.currentValuation, contributions: summary.totalContributions ?? null },
+    }[account.type]?.();
+    if (accountPatch) onStatementData?.(accountPatch);
   };
 
   // ── Shared: parse text → validate ownership → save report ───────────────────
@@ -108,7 +87,7 @@ export default function StatementAnalysis({ account, onViewReport, onStatementDa
     }));
 
     // Validate that the statement belongs to this account by comparing last-4.
-    const stmtLast4 = extractLast4FromStatement(text, account.type);
+    const stmtLast4 = extractStatementLast4(text, account.type);
     const acctSuffix = accountLast4(account);
     if (stmtLast4 && acctSuffix.length === 4 && stmtLast4 !== acctSuffix) {
       // Card/account number mismatch — pause and ask user before saving.

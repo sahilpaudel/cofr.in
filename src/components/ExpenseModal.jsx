@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ModalShell from './ModalShell.jsx';
+import { useCurrency } from '../lib/currency.jsx';
 
 export const CATEGORIES = {
   food:          { label: 'Food',          emoji: '🍔', color: '#f97316' },
@@ -24,6 +25,7 @@ const inputStyle = {
 };
 
 export default function ExpenseModal({ expense, onSave, onDelete, onClose }) {
+  const { symbol } = useCurrency();
   const editing = !!expense?.id;
   const [amount, setAmount]       = useState(expense?.amount ? String(expense.amount) : '');
   const [category, setCategory]   = useState(expense?.category || 'food');
@@ -45,7 +47,7 @@ export default function ExpenseModal({ expense, onSave, onDelete, onClose }) {
           Amount
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <span style={{ fontSize: 24, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>₹</span>
+          <span style={{ fontSize: 24, color: 'var(--text-faint)', fontFamily: 'Fraunces, serif' }}>{symbol.trim()}</span>
           <input
             type="number"
             inputMode="decimal"

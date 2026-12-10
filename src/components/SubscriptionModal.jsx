@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ModalShell from './ModalShell.jsx';
 import { Icon } from '../icons/Icon.jsx';
+import { useCurrency } from '../lib/currency.jsx';
 
 const CATEGORIES = [
   { k: 'streaming',    label: 'Streaming' },
@@ -33,6 +34,7 @@ const INPUT  = {
 };
 
 export default function SubscriptionModal({ subscription = null, onClose, onSave, onDelete }) {
+  const { symbol } = useCurrency();
   const isEdit = Boolean(subscription?.id);
 
   const [name,     setName]     = useState(subscription?.name     || '');
@@ -84,7 +86,7 @@ export default function SubscriptionModal({ subscription = null, onClose, onSave
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div style={FIELD}>
-              <label style={LABEL}>Amount (₹)</label>
+              <label style={LABEL}>Amount ({symbol.trim()})</label>
               <input
                 style={INPUT}
                 type="number"

@@ -10,7 +10,17 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
 
-    const m = new URL(req.url).pathname.match(/^\/sync\/([0-9]{6})$/);
+    const country = req.cf?.country;
+    if (country && country !== 'IN') {
+      return new Response('Forbidden', { status: 403, headers: CORS });
+    }
+
+    const { pathname } = new URL(req.url);
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/' || pathname === '/health')) {
+      return new Response(req.method === 'HEAD' ? null : 'ok', { headers: CORS });
+    }
+
+    const m = pathname.match(/^\/sync\/([0-9]{6})$/);
     if (!m) return new Response('Not found', { status: 404, headers: CORS });
 
     const key = m[1];

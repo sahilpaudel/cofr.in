@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Icon } from '../icons/Icon.jsx';
 import { usePrivacy } from '../lib/privacy.jsx';
+import { CURRENCIES, useCurrency } from '../lib/currency.jsx';
 import ClearDataDialog from './ClearDataDialog.jsx';
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
 export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onAbout, onSync }) {
   const [showClear, setShowClear] = useState(false);
   const { hidden, toggleHidden } = usePrivacy();
+  const { code: currencyCode, setCurrency } = useCurrency();
 
   return (
     <>
@@ -76,6 +78,29 @@ export default function TopBar({ view, setView, onAdd, theme, onToggleTheme, onA
                 <Icon name="repeat" size={14} stroke={1.6} />
               </button>
             )}
+            <select
+              className="mobile-hidden"
+              aria-label="Display currency"
+              title="Display currency"
+              value={currencyCode}
+              onChange={(e) => setCurrency(e.target.value)}
+              style={{
+                height: 32,
+                padding: '0 8px',
+                borderRadius: 8,
+                border: '1px solid var(--line)',
+                background: 'var(--ink)',
+                color: 'var(--text-dim)',
+                fontSize: 11.5,
+                cursor: 'pointer',
+              }}
+            >
+              {Object.values(CURRENCIES).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.symbol.trim()} {c.code}
+                </option>
+              ))}
+            </select>
             <button
               onClick={toggleHidden}
               title={hidden ? 'Show amounts' : 'Hide amounts'}

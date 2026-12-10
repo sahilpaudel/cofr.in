@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ACCOUNT_TYPES } from '../lib/accountTypes.js';
 import { fmtCompactINR } from '../lib/format.js';
 import { FAQS } from '../lib/seo.js';
+import { SUPPORT_EMAIL, buildErrorMailto } from '../lib/errorReport.js';
 import { Icon } from '../icons/Icon.jsx';
 import SiteStats from '../components/SiteStats.jsx';
 
@@ -1127,6 +1128,26 @@ export default function AboutView({ onNavigate }) {
         <div style={{ maxWidth: 680 }}>
           {FAQS.map(f => <FAQItem key={f.q} q={f.q} a={f.a} />)}
         </div>
+      </div>
+
+      {/* ── Report an error ──────────────────────────────────────── */}
+      <div id="report-error" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+        <Eyebrow>Support</Eyebrow>
+        <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 32, letterSpacing: '-0.03em', margin: '0 0 14px', lineHeight: 1.15 }}>
+          Report an error
+        </h2>
+        <p style={{ fontSize: 14, color: 'var(--text-dim)', lineHeight: 1.75, margin: '0 0 24px', maxWidth: 540 }}>
+          Run into a crash, parsing glitch, or visual bug? Send a quick note to{' '}
+          <span style={{ color: 'var(--text)' }}>{SUPPORT_EMAIL}</span>. Your email client opens pre-filled with just the page route and browser info — zero financial data is ever included.
+        </p>
+        <a
+          href={buildErrorMailto()}
+          className="btn-ghost"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}
+        >
+          <Icon name="mail" size={14} stroke={1.6} />
+          Report an error ({SUPPORT_EMAIL})
+        </a>
       </div>
 
       {/* ── Closing CTA ──────────────────────────────────────────── */}

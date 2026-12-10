@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Icon } from '../icons/Icon.jsx';
+import { CURRENCIES, useCurrency } from '../lib/currency.jsx';
 import ModalShell from './ModalShell.jsx';
 
 const PRIMARY_LEFT = [
@@ -18,8 +19,9 @@ const MORE_ITEMS = [
   { k: 'about',         label: 'About Coffer',      desc: 'Security, FAQ, and local storage',   icon: 'info',    color: 'var(--text-dim)' },
 ];
 
-export default function BottomNav({ view, setView, onAdd }) {
+export default function BottomNav({ view, setView, onAdd, onReportError }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const { code: currencyCode, setCurrency } = useCurrency();
 
   const isActive = (k) => k === view || (k === 'statements' && view === 'statement');
   const isMoreActive = MORE_VIEWS.has(view);
@@ -103,6 +105,50 @@ export default function BottomNav({ view, setView, onAdd }) {
                 </button>
               );
             })}
+            <div
+              className="type-btn"
+              style={{ justifyContent: 'space-between', cursor: 'default' }}
+            >
+              <div>
+                <div style={{ fontSize: 13.5, fontWeight: 500 }}>Currency</div>
+                <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 1 }}>Display symbol &amp; formatting</div>
+              </div>
+              <select
+                aria-label="Display currency"
+                value={currencyCode}
+                onChange={(e) => setCurrency(e.target.value)}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: 8,
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--text)',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
+                {Object.values(CURRENCIES).map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.symbol.trim()} {c.code} — {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {onReportError && (
+              <button
+                onClick={() => { setMoreOpen(false); onReportError(); }}
+                className="type-btn"
+              >
+                <div className="type-btn-icon" style={{ color: 'var(--negative)' }}>
+                  <Icon name="alert" size={16} stroke={1.5} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 500 }}>Report an error</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 1 }}>Email sahilpaudel@gmail.com</div>
+                </div>
+                <Icon name="chevronRight" size={14} stroke={1.6} style={{ color: 'var(--text-faint)' }} />
+              </button>
+            )}
           </div>
         </ModalShell>
       )}

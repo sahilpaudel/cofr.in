@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { fmtINR } from '../lib/format.js';
 import { CATEGORY_COLORS } from '../lib/categorize.js';
 import { deleteStatement } from '../lib/statementStore.js';
+import { hasData } from '../lib/statementParser.js';
 import { detectMethod, groupByMethod, METHOD_ORDER, METHOD_COLORS } from '../lib/paymentMethod.js';
 import { usePrivacy } from '../lib/privacy.jsx';
 import { Icon } from '../icons/Icon.jsx';
@@ -364,7 +365,9 @@ export default function StatementReportView({ report, accounts = [], onBack, onD
 
       {transactions.length === 0 && (
         <div style={{ marginTop: 28, fontSize: 12, color: 'var(--text-faint)', textAlign: 'center', padding: '24px 0' }}>
-          No individual transactions were extracted from this statement.
+          {hasData(summary)
+            ? 'Summary statement — no individual transactions in this PDF.'
+            : 'No individual transactions were extracted from this statement.'}
         </div>
       )}
 
@@ -384,10 +387,11 @@ function SummarySection({ summary, accountType, totalSpend, totalIncome, transac
     if (closingBal != null) items.push({ label: 'Closing balance', value: fmtINR(closingBal), accent: 'var(--positive)' });
     if (summary.totalCredits != null) items.push({ label: 'Total credits', value: fmtINR(summary.totalCredits), accent: 'var(--positive)' });
     if (summary.totalDebits != null) items.push({ label: 'Total debits', value: fmtINR(summary.totalDebits), accent: 'var(--negative)' });
+    if (summary.period) items.push({ label: 'Period', value: summary.period, plain: true });
   } else if (accountType === 'creditCard') {
     if (summary.totalDue != null) items.push({ label: 'Total due', value: fmtINR(summary.totalDue), accent: 'var(--negative)' });
     if (summary.minimumDue != null) items.push({ label: 'Minimum due', value: fmtINR(summary.minimumDue) });
-    if (summary.dueDate) items.push({ label: 'Due date', value: summary.dueDate });
+    if (summary.dueDate) items.push({ label: 'Due date', value: summary.dueDate, plain: true });
     if (summary.creditLimit != null) items.push({ label: 'Credit limit', value: fmtINR(summary.creditLimit) });
   } else if (accountType === 'nps') {
     if (summary.currentValuation != null) items.push({ label: 'Current valuation', value: fmtINR(summary.currentValuation), accent: 'var(--positive)' });
@@ -395,12 +399,12 @@ function SummarySection({ summary, accountType, totalSpend, totalIncome, transac
     if (summary.totalContributions != null) items.push({ label: 'Contributed', value: fmtINR(summary.totalContributions) });
     if (summary.totalWithdrawal != null && summary.totalWithdrawal > 0)
       items.push({ label: 'Withdrawn', value: fmtINR(summary.totalWithdrawal) });
-    if (summary.statementDate) items.push({ label: 'As of', value: summary.statementDate });
+    if (summary.statementDate) items.push({ label: 'As of', value: summary.statementDate, plain: true });
   } else if (accountType === 'loan') {
     if (summary.outstandingPrincipal != null) items.push({ label: 'Outstanding', value: fmtINR(summary.outstandingPrincipal), accent: 'var(--negative)' });
     if (summary.emiAmount != null) items.push({ label: 'EMI amount', value: fmtINR(summary.emiAmount) });
-    if (summary.nextEmiDate) items.push({ label: 'Next EMI', value: summary.nextEmiDate });
-    if (summary.remainingEmis) items.push({ label: 'Remaining', value: summary.remainingEmis });
+    if (summary.nextEmiDate) items.push({ label: 'Next EMI', value: summary.nextEmiDate, plain: true });
+    if (summary.remainingEmis) items.push({ label: 'Remaining', value: summary.remainingEmis, plain: true });
   }
 
   if (totalSpend > 0) items.push({ label: 'Parsed spend', value: fmtINR(totalSpend), accent: 'var(--negative)' });
@@ -414,7 +418,7 @@ function SummarySection({ summary, accountType, totalSpend, totalIncome, transac
       gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
       gap: 10,
     }}>
-      {items.map(({ label, value, accent }) => (
+      {items.map(({ label, value, accent, plain }) => (
         <div key={label} style={{
           padding: '10px 12px', border: '1px solid var(--line)',
           borderRadius: 10, background: 'var(--surface)',
@@ -423,7 +427,7 @@ function SummarySection({ summary, accountType, totalSpend, totalIncome, transac
             {label}
           </div>
           <div style={{ fontSize: 14, fontWeight: 500, fontVariantNumeric: 'tabular-nums', color: accent || 'var(--text)' }}>
-            {label.includes('date') || label === 'As of' || label === 'Next EMI' || label === 'Remaining' ? value : mask(value)}
+            {plain ? value : mask(value)}
           </div>
         </div>
       ))}

@@ -6,6 +6,7 @@ import { loadStatement, loadStatements } from './lib/statementStore.js';
 import { loadMembers, saveMembers } from './lib/membersStore.js';
 import { applyRouteSeo } from './lib/seo.js';
 import { PrivacyProvider } from './lib/privacy.jsx';
+import { CurrencyProvider, useCurrency } from './lib/currency.jsx';
 import TopBar from './components/TopBar.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import Footer from './components/Footer.jsx';
@@ -26,6 +27,8 @@ import ExpensesView from './views/ExpensesView.jsx';
 import PrivacyView from './views/PrivacyView.jsx';
 import TermsView from './views/TermsView.jsx';
 import SyncModal from './components/SyncModal.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
+import ReportErrorModal from './components/ReportErrorModal.jsx';
 
 // ── pathname routing helpers ─────────────────────────────────────────────────
 const PATH_TO_VIEW = {
@@ -72,6 +75,17 @@ function pushPath(view, statementId = null) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function App() {
+  return (
+    <CurrencyProvider>
+      <PrivacyProvider>
+        <AppInner />
+      </PrivacyProvider>
+    </CurrencyProvider>
+  );
+}
+
+function AppInner() {
+  useCurrency();
   const [accounts, setAccounts] = useState(loadAccounts);
   const [members,  setMembers]  = useState(loadMembers);
   const [location, setLocation] = useState(parsePath);
@@ -83,6 +97,7 @@ export default function App() {
     () => !localStorage.getItem('tour_seen') && loadAccounts().length === 0
   );
   const [showSync, setShowSync] = useState(false);
+  const [showReportError, setShowReportError] = useState(false);
 
   const view        = location.view;
   const statementId = location.statementId;
@@ -201,7 +216,7 @@ export default function App() {
   const openEdit = (account) => setModal({ type: account.type, accountId: account.id });
 
   return (
-    <PrivacyProvider>
+    <>
       <div className="app-shell grain">
         <TopBar
           view={view}
@@ -214,7 +229,8 @@ export default function App() {
         />
 
         <main className="container pb-32">
-          {view === 'dashboard' && (
+          <ErrorBoundary key={`${view}:${statementId || ''}`} onRecover={() => navigate('dashboard')}>
+            {view === 'dashboard' && (
             <Dashboard
               totals={totals}
               accounts={accounts}
@@ -276,14 +292,15 @@ export default function App() {
             />
           )}
           {view === 'about' && <AboutView onNavigate={navigate} />}
-          {view === 'privacy' && <PrivacyView />}
-          {view === 'terms' && <TermsView />}
+            {view === 'privacy' && <PrivacyView />}
+            {view === 'terms' && <TermsView />}
+          </ErrorBoundary>
         </main>
 
-        <Footer onAbout={() => navigate('about')} />
+        <Footer onAbout={() => navigate('about')} onReportError={() => setShowReportError(true)} />
       </div>
 
-      <BottomNav view={view} setView={setView} onAdd={() => setPicker(true)} />
+      <BottomNav view={view} setView={setView} onAdd={() => setPicker(true)} onReportError={() => setShowReportError(true)} />
 
       {picker && (
         <TypePicker
@@ -322,6 +339,7 @@ export default function App() {
       )}
       {showTour && <Tour onDone={() => setShowTour(false)} />}
       {showSync && <SyncModal onClose={() => setShowSync(false)} />}
-    </PrivacyProvider>
+      {showReportError && <ReportErrorModal onClose={() => setShowReportError(false)} />}
+    </>
   );
 }

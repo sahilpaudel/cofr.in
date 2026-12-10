@@ -1,6 +1,7 @@
 import { ACCOUNT_TYPES } from './accountTypes.js';
 import { loadStatements } from './statementStore.js';
 import { loadSubscriptions } from './subscriptionStore.js';
+import { getCurrency } from './currency.jsx';
 
 const DATE = new Date().toISOString().slice(0, 10);
 
@@ -56,6 +57,8 @@ function font(opts) {
 // ── XLSX export ──────────────────────────────────────────────────────
 export async function exportXLSX(accounts, members) {
   const ExcelJS = (await import('exceljs')).default;
+  const sym = getCurrency().symbol.trim();
+  const numFmt = `"${sym}"#,##0`;
   const statements = loadStatements();
   const subs       = loadSubscriptions();
   const stmtMap    = {};
@@ -104,7 +107,7 @@ export async function exportXLSX(accounts, members) {
       { key: 'type',    header: 'Type',            width: 18 },
       { key: 'kind',    header: 'Kind',            width: 12 },
       { key: 'inst',    header: 'Institution',     width: 22 },
-      { key: 'bal',     header: 'Balance (₹)',     width: 16 },
+      { key: 'bal',     header: `Balance (${sym})`, width: 16 },
       { key: 'owner',   header: 'Owner',           width: 14 },
       { key: 'updated', header: 'Last Updated',    width: 14 },
     ];
@@ -132,7 +135,7 @@ export async function exportXLSX(accounts, members) {
         cell.alignment = { vertical: 'middle' };
       });
       row.getCell(3).font = font({ size: 11, bold: true, color: { argb: isLiab ? C.negative : C.positive } });
-      row.getCell(5).numFmt = '₹#,##0';
+      row.getCell(5).numFmt = numFmt;
       row.getCell(5).font   = font({ bold: true, size: 11 });
       row.getCell(5).alignment = { horizontal: 'right', vertical: 'middle' };
     });
@@ -148,7 +151,7 @@ export async function exportXLSX(accounts, members) {
       { key: 'desc',    header: 'Description',   width: 38 },
       { key: 'cat',     header: 'Category',      width: 16 },
       { key: 'flow',    header: 'Type',          width: 9  },
-      { key: 'amount',  header: 'Amount (₹)',    width: 14 },
+      { key: 'amount',  header: `Amount (${sym})`, width: 14 },
     ];
 
     const hdr = ws.getRow(1);
@@ -173,7 +176,7 @@ export async function exportXLSX(accounts, members) {
         cell.alignment = { vertical: 'middle' };
       });
       row.getCell(6).font = font({ size: 10, bold: true, color: { argb: isCredit ? C.positive : C.negative } });
-      row.getCell(7).numFmt = '₹#,##0';
+      row.getCell(7).numFmt = numFmt;
       row.getCell(7).font   = font({ bold: true, size: 10, color: { argb: isCredit ? C.positive : C.negative } });
       row.getCell(7).alignment = { horizontal: 'right', vertical: 'middle' };
     });
@@ -192,8 +195,8 @@ export async function exportXLSX(accounts, members) {
     ws.columns = [
       { key: 'name',    header: 'Name',         width: 28 },
       { key: 'freq',    header: 'Frequency',     width: 14 },
-      { key: 'amount',  header: 'Amount (₹)',    width: 14 },
-      { key: 'annual',  header: 'Annual (₹)',    width: 14 },
+      { key: 'amount',  header: `Amount (${sym})`, width: 14 },
+      { key: 'annual',  header: `Annual (${sym})`, width: 14 },
       { key: 'cat',     header: 'Category',      width: 16 },
       { key: 'notes',   header: 'Notes',         width: 24 },
     ];
@@ -223,9 +226,9 @@ export async function exportXLSX(accounts, members) {
         cell.font = font({ size: 11 });
         cell.alignment = { vertical: 'middle' };
       });
-      row.getCell(3).numFmt = '₹#,##0';
+      row.getCell(3).numFmt = numFmt;
       row.getCell(3).alignment = { horizontal: 'right', vertical: 'middle' };
-      row.getCell(4).numFmt = '₹#,##0';
+      row.getCell(4).numFmt = numFmt;
       row.getCell(4).font   = font({ bold: true, size: 11 });
       row.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
     });
@@ -236,7 +239,7 @@ export async function exportXLSX(accounts, members) {
     totalRow.getCell(2).font = font({ bold: true, size: 11 });
     totalRow.getCell(2).fill = fill(C.sectionBg);
     totalRow.getCell(4).font   = font({ bold: true, size: 12, color: { argb: C.negative } });
-    totalRow.getCell(4).numFmt = '₹#,##0';
+    totalRow.getCell(4).numFmt = numFmt;
     totalRow.getCell(4).fill   = fill(C.sectionBg);
     totalRow.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
     [1, 3, 5, 6].forEach(c => { totalRow.getCell(c).fill = fill(C.sectionBg); });
@@ -261,13 +264,14 @@ function toCSV(rows) {
 
 export async function exportCSV(accounts, members) {
   const { zipSync, strToU8 } = await import('fflate');
+  const sym = getCurrency().symbol.trim();
   const statements   = loadStatements();
   const subs         = loadSubscriptions();
   const stmtMap      = {};
   for (const s of statements) if (s.accountId && !stmtMap[s.accountId]) stmtMap[s.accountId] = s;
 
   // accounts CSV
-  const acctHeader = ['Account', 'Type', 'Kind', 'Institution', 'Balance (₹)', 'Owner', 'Last Updated'];
+  const acctHeader = ['Account', 'Type', 'Kind', 'Institution', `Balance (${sym})`, 'Owner', 'Last Updated'];
   const acctRows = accounts.map(a => {
     const meta = ACCOUNT_TYPES[a.type] || {};
     return [
@@ -281,7 +285,7 @@ export async function exportCSV(accounts, members) {
   });
 
   // transactions CSV
-  const txHeader = ['Date', 'Account', 'Account Type', 'Description', 'Category', 'Type', 'Amount (₹)'];
+  const txHeader = ['Date', 'Account', 'Account Type', 'Description', 'Category', 'Type', `Amount (${sym})`];
   const txRows = [];
   for (const stmt of statements) {
     const acct = accounts.find(a => a.id === stmt.accountId);
@@ -308,18 +312,18 @@ export async function exportCSV(accounts, members) {
 
   const insightRows = [
     ['SUMMARY', ''],
-    ['Net Worth (₹)', totalAssets - totalLiabs],
-    ['Total Assets (₹)', totalAssets],
-    ['Total Liabilities (₹)', totalLiabs],
+    [`Net Worth (${sym})`, totalAssets - totalLiabs],
+    [`Total Assets (${sym})`, totalAssets],
+    [`Total Liabilities (${sym})`, totalLiabs],
     [''],
-    ['BY TYPE', 'Count', 'Total (₹)', '% of Assets'],
+    ['BY TYPE', 'Count', `Total (${sym})`, '% of Assets'],
     ...Object.values(byType).map(b => [
       b.label, b.count, b.total,
       totalAssets > 0 ? ((b.total / totalAssets) * 100).toFixed(1) + '%' : '–',
     ]),
     ...(subs.length > 0 ? [
       [''],
-      ['SUBSCRIPTIONS', 'Frequency', 'Amount (₹)', 'Annual (₹)'],
+      ['SUBSCRIPTIONS', 'Frequency', `Amount (${sym})`, `Annual (${sym})`],
       ...subs.map(s => {
         const amt = Number(s.amount) || 0;
         const freq = s.frequency || 'monthly';

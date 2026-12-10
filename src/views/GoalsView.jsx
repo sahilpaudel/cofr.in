@@ -4,6 +4,7 @@ import { loadGoals, saveGoal, deleteGoal } from '../lib/goalsStore.js';
 import { fmtINR } from '../lib/format.js';
 import { Icon } from '../icons/Icon.jsx';
 import { usePrivacy } from '../lib/privacy.jsx';
+import { useCurrency } from '../lib/currency.jsx';
 
 export const GOAL_COLORS = [
   '#06b6d4', '#84cc16', '#f59e0b', '#f43f5e',
@@ -238,6 +239,7 @@ function GoalCard({ goal, accounts, onEdit }) {
 
 // ── Add / edit modal ──────────────────────────────────────────────────────────
 function GoalModal({ goal, accounts, onSave, onDelete, onClose }) {
+  const { symbol } = useCurrency();
   const [name, setName] = useState(goal?.name || '');
   const [target, setTarget] = useState(goal?.targetAmount ? String(goal.targetAmount) : '');
   const [deadline, setDeadline] = useState(goal?.deadline || '');
@@ -298,7 +300,7 @@ function GoalModal({ goal, accounts, onSave, onDelete, onClose }) {
         {/* Target + Deadline */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
-            <label style={labelStyle}>Target amount (₹)</label>
+            <label style={labelStyle}>Target amount ({symbol.trim()})</label>
             <input
               type="number"
               min="0"

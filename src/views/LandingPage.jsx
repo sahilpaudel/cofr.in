@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildErrorMailto } from '../lib/errorReport.js';
 
 const FEATURES = [
   {
@@ -191,6 +192,8 @@ export default function LandingPage() {
           <a href="/privacy" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Privacy</a>
           <span style={{ color: 'var(--line)' }}>·</span>
           <a href="/terms" style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Terms</a>
+          <span style={{ color: 'var(--line)' }}>·</span>
+          <a href={buildErrorMailto()} style={{ color: 'var(--text-faint)', textDecoration: 'underline', textDecorationColor: 'var(--line)' }}>Report an error</a>
         </div>
       </footer>
     </div>

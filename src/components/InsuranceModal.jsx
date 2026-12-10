@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ModalShell from './ModalShell.jsx';
 import { Icon } from '../icons/Icon.jsx';
 import { POLICY_TYPES } from '../lib/insuranceStore.js';
+import { useCurrency } from '../lib/currency.jsx';
 
 const CYCLES = [
   { k: 'yearly',    label: 'Yearly' },
@@ -17,6 +18,7 @@ const INPUT = {
 };
 
 export default function InsuranceModal({ policy = null, members = [], onClose, onSave, onDelete }) {
+  const { symbol } = useCurrency();
   const isEdit = Boolean(policy?.id);
 
   const [name, setName]                 = useState(policy?.name || '');
@@ -122,7 +124,7 @@ export default function InsuranceModal({ policy = null, members = [], onClose, o
 
         <div className="form-grid-2">
           <div style={FIELD}>
-            <label style={LABEL}>Sum insured (₹)</label>
+            <label style={LABEL}>Sum insured ({symbol.trim()})</label>
             <input
               style={INPUT}
               type="number"
@@ -133,7 +135,7 @@ export default function InsuranceModal({ policy = null, members = [], onClose, o
             />
           </div>
           <div style={FIELD}>
-            <label style={LABEL}>Premium (₹)</label>
+            <label style={LABEL}>Premium ({symbol.trim()})</label>
             <input
               style={INPUT}
               type="number"
