@@ -11,8 +11,8 @@
   --line: #242424;
   --line-soft: #1d1d1d;
   --text: #ededed;
-  --text-dim: #8a8a8a;
-  --text-faint: #5a5a5a;
+  --text-dim: #a3a3a3;
+  --text-faint: #858585;
 
   --accent: #d4ff3a;       /* electric lime */
   --accent-soft: #b8e032;
@@ -42,7 +42,7 @@
   --line-soft: #ccc9c0;
   --text: #18160f;
   --text-dim: #3e3c35;
-  --text-faint: #6e6c64;
+  --text-faint: #57554d;
 
   --accent: #d4ff3a;
   --accent-soft: #bee029;

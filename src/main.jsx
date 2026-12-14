@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
-import LockScreen from './components/LockScreen.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import PublicRouter from './components/PublicRouter.jsx';
+
+const App = lazy(() => import('./App.jsx'));
+const LockScreen = lazy(() => import('./components/LockScreen.jsx'));
 import { tryRestoreSession, isVaultInitialized } from './lib/vault.js';
 import { migrateStorage } from './lib/migrate.js';
 import { PUBLIC_PATHS, applyRouteSeo } from './lib/seo.js';
@@ -48,10 +49,18 @@ function ProtectedApp() {
   if (unlocked === null) return null;
 
   if (!unlocked) {
-    return <LockScreen onUnlock={() => setUnlocked(true)} />;
+    return (
+      <Suspense fallback={null}>
+        <LockScreen onUnlock={() => setUnlocked(true)} />
+      </Suspense>
+    );
   }
 
-  return <App />;
+  return (
+    <Suspense fallback={null}>
+      <App />
+    </Suspense>
+  );
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
