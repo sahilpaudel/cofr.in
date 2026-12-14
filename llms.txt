@@ -1,0 +1,13 @@
+# Coffer (cofr.in)
+
+> Free, open-source, on-device personal wealth management platform. Runs privately in the browser with AES-256-GCM encryption and zero servers.
+
+## Public Pages
+- [Home](https://cofr.in/): Overview of Coffer's on-device wealth management platform, core features, and security model.
+- [Net Worth & Family Tracker](https://cofr.in/net-worth-tracker): Track 10 asset and liability types, household family totals, 6-digit encrypted device sync, and XLSX/CSV/JSON exports.
+- [CDSL & NSDL CAS Import](https://cofr.in/cas-import): Import Consolidated Account Statement (CAS) PDFs from CDSL and NSDL directly in-browser via pdf.js.
+- [PDF Statement Analyzer](https://cofr.in/statement-analyzer): Local PDF parsing for HDFC, ICICI, Kotak, Axis, DCB Bank, credit card, loan, and KFintech/Protean NPS statements, plus optional read-only Gmail sync.
+- [Expenses, Splits & Subscriptions](https://cofr.in/expense-subscription-tracker): Daily expense logging, split/IOU aging tracker, recurring subscription & SIP renewals, and account-linked savings goals.
+- [About & Security FAQ](https://cofr.in/about): Full technical walkthrough, privacy architecture (PBKDF2 100k + AES-256-GCM), and 13 FAQs.
+- [Privacy Policy](https://cofr.in/privacy): Local-first storage guarantee and Google Gmail read-only API Limited Use compliance.
+- [Terms of Service](https://cofr.in/terms): MIT-licensed personal finance tracker terms and data-recency disclaimer.

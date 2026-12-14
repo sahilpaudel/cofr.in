@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Google Search Console verification -->
+    <meta name="google-site-verification" content="HiQoazEK4gDXw5BADNxNFVQ6SknUuP8rELes2KBGe-k" />
+
+    <!-- Google AdSense site ownership verification (ads run on play.cofr.in subdomain) -->
+    <meta name="google-adsense-account" content="ca-pub-9367029076082885" />
+
+    <!-- Primary -->
+    <title>Free PDF Bank, Credit Card &amp; NPS Statement Analyzer | Coffer</title>
+    <meta name="description" content="Analyze HDFC, ICICI, Kotak, Axis, DCB Bank, credit card, loan, and KFintech or Protean NPS PDF statements locally in your browser or via read-only Gmail sync." />
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Coffer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Coffer" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="canonical" href="https://cofr.in/statement-analyzer" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content="Coffer" />
+    <meta property="og:url" content="https://cofr.in/statement-analyzer" />
+    <meta property="og:title" content="Free PDF Bank, Credit Card &amp; NPS Statement Analyzer | Coffer" />
+    <meta property="og:description" content="Analyze HDFC, ICICI, Kotak, Axis, DCB Bank, credit card, loan, and KFintech or Protean NPS PDF statements locally in your browser or via read-only Gmail sync." />
+    <meta property="og:image" content="https://cofr.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Coffer Local PDF Statement Analyzer" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://cofr.in/statement-analyzer" />
+    <meta name="twitter:title" content="Free PDF Bank, Credit Card &amp; NPS Statement Analyzer | Coffer" />
+    <meta name="twitter:description" content="Analyze HDFC, ICICI, Kotak, Axis, DCB Bank, credit card, loan, and KFintech or Protean NPS PDF statements locally in your browser or via read-only Gmail sync." />
+    <meta name="twitter:image" content="https://cofr.in/og-image.png" />
+    <meta name="twitter:image:alt" content="Coffer Local PDF Statement Analyzer" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://cofr.in/statement-analyzer#webpage",
+      "name": "Free PDF Bank, Credit Card & NPS Statement Analyzer | Coffer",
+      "url": "https://cofr.in/statement-analyzer",
+      "description": "Analyze HDFC, ICICI, Kotak, Axis, DCB Bank, credit card, loan, and KFintech or Protean NPS PDF statements locally in your browser or via read-only Gmail sync.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-14",
+      "isPartOf": {
+        "@id": "https://cofr.in/#website"
+      },
+      "about": {
+        "@id": "https://cofr.in/#webapp"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Coffer",
+          "item": "https://cofr.in/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Free PDF Bank, Credit Card & NPS Statement Analyzer | Coffer",
+          "item": "https://cofr.in/statement-analyzer"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are statement PDFs sent to any server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. PDFs are processed entirely inside your browser using the pdf.js library. Text is extracted locally, parsed locally, and stored locally in encrypted form. No file is uploaded anywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which bank, card, and NPS statement PDFs are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Coffer includes tailored parsing for HDFC, ICICI, Kotak Mahindra, Axis, and DCB Bank consolidated statements, HDFC credit card statements, loan statements, and NPS statements from both KFintech (KCRA) and Protean CRA (NSDL)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Coffer handle password-protected statement PDFs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When a PDF requires a password, Coffer prompts you locally, decrypts it in-browser, and can save the password encrypted under a device-local AES-256-GCM key so future imports for that account unlock smoothly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Gmail sync store my emails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Gmail sync uses a standard OAuth flow (read-only scope). It fetches only the matching statement email for the selected account, extracts and parses the PDF attachment locally in your browser, then discards everything. Your Gmail credentials are never stored."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to analyze a bank, credit card, loan, or NPS PDF statement locally",
+      "description": "Extract balances, due dates, and categorized transactions inside your browser using pdf.js.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Select an account in Coffer or open the Statements view."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Upload a statement PDF from your device or fetch the latest matching statement via optional read-only Gmail OAuth."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "Review the extracted summary, category breakdown, and payment modes (UPI, card, NEFT, ATM), and apply the updated balance or credit card due amount to your account."
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Restore path after GitHub Pages 404 redirect -->
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&');
+          }).join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      }(window.location));
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@300;400;500&family=Geist:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@300;400;500&family=Geist:wght@300;400;500;600&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="module" crossorigin src="/assets/index-Cz8XmLhC.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Bo1U-1ZN.css">
+  </head>
+  <body>
+    <div id="root"><div style="height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--ink);color:var(--text);display:flex;flex-direction:column"><header style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 28px;border-bottom:1px solid var(--line)"><a href="/" style="font-family:Fraunces, serif;font-size:21px;letter-spacing:-0.03em;text-decoration:none;color:var(--text)">Coffer</a><nav aria-label="Primary" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><a href="/net-worth-tracker" style="font-size:12px;color:var(--text-faint);text-decoration:none;font-weight:400;white-space:nowrap">Net Worth</a><a href="/cas-import" style="font-size:12px;color:var(--text-faint);text-decoration:none;font-weight:400;white-space:nowrap">CAS Import</a><a href="/statement-analyzer" style="font-size:12px;color:var(--text);text-decoration:none;font-weight:500;white-space:nowrap">Statements</a><a href="/about" style="font-size:12px;color:var(--text-faint);text-decoration:none;font-weight:400;white-space:nowrap">About</a><a href="/dashboard" rel="nofollow" style="font-size:12px;font-weight:500;padding:6px 12px;border-radius:8px;border:1px solid var(--line);color:var(--text);text-decoration:none;white-space:nowrap">Open app →</a></nav></header><main style="padding:0 24px;flex:1"><div style="max-width:900px;margin:0 auto;padding-top:28px"><nav aria-label="Breadcrumb" style="font-size:11.5px;color:var(--text-faint);margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a href="/" style="color:var(--text-faint);text-decoration:none">Coffer</a><span aria-hidden="true">/</span><span style="color:var(--text-dim)">PDF Statement Analyzer</span></nav><section style="padding-top:40px;padding-bottom:48px;border-bottom:1px solid var(--line)"><div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent-text);margin-bottom:12px">Guide · Statement Analyzer</div><h1 style="font-family:Fraunces, serif;font-size:clamp(32px, 5vw, 54px);letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;max-width:740px">Analyze bank, credit card, loan, and NPS PDF statements locally.</h1><p style="font-size:15.5px;color:var(--text-dim);line-height:1.7;max-width:640px;margin:0 0 28px">Extract opening and closing balances, credit card total due and due dates, NPS valuations, and categorized transactions right in your browser — with zero server uploads and optional read-only Gmail statement sync.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px"><span style="font-size:11.5px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--text-dim);background:var(--surface)">HDFC · ICICI · Kotak · Axis · DCB</span><span style="font-size:11.5px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--text-dim);background:var(--surface)">KFintech &amp; Protean NPS</span><span style="font-size:11.5px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--text-dim);background:var(--surface)">UPI, Card, NEFT &amp; ATM breakdown</span><span style="font-size:11.5px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--text-dim);background:var(--surface)">Zero server PDF uploads</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a href="/dashboard" rel="nofollow" style="display:inline-block;padding:12px 26px;border-radius:10px;font-size:14px;font-weight:600;background:var(--text);color:var(--ink);text-decoration:none">Open Coffer free →</a><a href="/about" style="display:inline-block;padding:12px 20px;border-radius:10px;font-size:13.5px;font-weight:500;border:1px solid var(--line);color:var(--text-dim);text-decoration:none">Security architecture →</a></div></section><section id="supported-statements" style="padding-top:48px;padding-bottom:48px;border-bottom:1px solid var(--line)"><div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px">Supported formats</div><h2 style="font-family:Fraunces, serif;font-size:28px;letter-spacing:-0.03em;margin:0 0 12px;line-height:1.15">Built for Indian bank, card, loan, and NPS PDFs</h2><p style="font-size:14px;color:var(--text-dim);line-height:1.7;max-width:620px;margin:0 0 28px">Coffer reconstructs PDF table rows locally with pdf.js and matches statement ownership via the last 4 account digits before updating your balances.</p><div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:14px"><article style="padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;color:var(--text)">Bank account statements</h3><p style="font-size:12.5px;color:var(--text-faint);line-height:1.65;margin:0">Supports HDFC, ICICI (Cr/Dr and DATE MODE layouts), Kotak Mahindra, Axis Bank, and DCB Bank consolidated balance-only statements.</p></article><article style="padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;color:var(--text)">Credit card statements</h3><p style="font-size:12.5px;color:var(--text-faint);line-height:1.65;margin:0">Parses HDFC and standard credit card PDFs for total amount due, minimum due, due date, credit limits, and itemized card spend.</p></article><article style="padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;color:var(--text)">NPS Tier-1 &amp; Tier-2 statements</h3><p style="font-size:12.5px;color:var(--text-faint);line-height:1.65;margin:0">Extracts contributions, valuation, and statement period from both KFintech (KCRA) and Protean CRA (NSDL) NPS statements.</p></article><article style="padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;color:var(--text)">Loan &amp; spending insights</h3><p style="font-size:12.5px;color:var(--text-faint);line-height:1.65;margin:0">Tracks loan statement summaries and automatically categorizes transactions into Food, Travel, Shopping, Utilities, and payment modes (UPI, POS, ATM, NEFT).</p></article></div></section><section id="how-to-analyze" style="padding-top:48px;padding-bottom:48px;border-bottom:1px solid var(--line)"><div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px">Workflow</div><h2 style="font-family:Fraunces, serif;font-size:28px;letter-spacing:-0.03em;margin:0 0 12px;line-height:1.15">How to analyze a bank, credit card, loan, or NPS PDF statement locally</h2><p style="font-size:14px;color:var(--text-dim);line-height:1.7;max-width:620px;margin:0 0 28px">Extract balances, due dates, and categorized transactions inside your browser using pdf.js.</p><ol style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:18px;max-width:680px"><li style="display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><span style="width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--accent-bg);color:var(--accent-bg-text);display:flex;align-items:center;justify-content:center;font-family:Fraunces, serif;font-size:14px;font-weight:600">1</span><div><h3 style="font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text)">Pick an account or open Statements</h3><p style="font-size:13px;color:var(--text-faint);line-height:1.65;margin:0">Select an account in Coffer or open the Statements view.</p></div></li><li style="display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><span style="width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--accent-bg);color:var(--accent-bg-text);display:flex;align-items:center;justify-content:center;font-family:Fraunces, serif;font-size:14px;font-weight:600">2</span><div><h3 style="font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text)">Upload PDF or sync via Gmail</h3><p style="font-size:13px;color:var(--text-faint);line-height:1.65;margin:0">Upload a statement PDF from your device or fetch the latest matching statement via optional read-only Gmail OAuth.</p></div></li><li style="display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><span style="width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--accent-bg);color:var(--accent-bg-text);display:flex;align-items:center;justify-content:center;font-family:Fraunces, serif;font-size:14px;font-weight:600">3</span><div><h3 style="font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text)">Verify summary and apply balance</h3><p style="font-size:13px;color:var(--text-faint);line-height:1.65;margin:0">Review the extracted summary, category breakdown, and payment modes (UPI, card, NEFT, ATM), and apply the updated balance or credit card due amount to your account.</p></div></li></ol></section><section id="faq" style="padding-top:48px;padding-bottom:48px;border-bottom:1px solid var(--line)"><div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px">Frequently asked questions</div><h2 style="font-family:Fraunces, serif;font-size:28px;letter-spacing:-0.03em;margin:0 0 24px;line-height:1.15">Questions &amp; answers</h2><dl style="margin:0;max-width:720px;display:flex;flex-direction:column;gap:16px"><div style="padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><dt style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Are statement PDFs sent to any server?</dt><dd style="margin:0;font-size:13px;color:var(--text-faint);line-height:1.65">Never. PDFs are processed entirely inside your browser using the pdf.js library. Text is extracted locally, parsed locally, and stored locally in encrypted form. No file is uploaded anywhere.</dd></div><div style="padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><dt style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Which bank, card, and NPS statement PDFs are supported?</dt><dd style="margin:0;font-size:13px;color:var(--text-faint);line-height:1.65">Coffer includes tailored parsing for HDFC, ICICI, Kotak Mahindra, Axis, and DCB Bank consolidated statements, HDFC credit card statements, loan statements, and NPS statements from both KFintech (KCRA) and Protean CRA (NSDL).</dd></div><div style="padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><dt style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">How does Coffer handle password-protected statement PDFs?</dt><dd style="margin:0;font-size:13px;color:var(--text-faint);line-height:1.65">When a PDF requires a password, Coffer prompts you locally, decrypts it in-browser, and can save the password encrypted under a device-local AES-256-GCM key so future imports for that account unlock smoothly.</dd></div><div style="padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)"><dt style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Does the Gmail sync store my emails?</dt><dd style="margin:0;font-size:13px;color:var(--text-faint);line-height:1.65">No. Gmail sync uses a standard OAuth flow (read-only scope). It fetches only the matching statement email for the selected account, extracts and parses the PDF attachment locally in your browser, then discards everything. Your Gmail credentials are never stored.</dd></div></dl></section><section style="padding-top:48px;padding-bottom:64px"><div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px">Explore more</div><h2 style="font-family:Fraunces, serif;font-size:24px;letter-spacing:-0.03em;margin:0 0 20px">More Coffer guides</h2><div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px"><a href="/net-worth-tracker" style="display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:inherit"><div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px">Net Worth &amp; Family Tracker<!-- --> →</div><div style="font-size:12px;color:var(--text-faint);line-height:1.55">10 asset and liability types, family totals, and encrypted sync.</div></a><a href="/cas-import" style="display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:inherit"><div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px">CDSL &amp; NSDL CAS Import<!-- --> →</div><div style="font-size:12px;color:var(--text-faint);line-height:1.55">Parse Consolidated Account Statement PDFs locally in-browser.</div></a><a href="/expense-subscription-tracker" style="display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:inherit"><div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px">Expenses, Splits &amp; Subscriptions<!-- --> →</div><div style="font-size:12px;color:var(--text-faint);line-height:1.55">Daily expense insights, split IOUs, renewals, and linked goals.</div></a></div></section></div></main><footer style="padding:36px 24px 28px;border-top:1px solid var(--line);font-size:12px;color:var(--text-faint)"><div style="max-width:920px;margin:0 auto"><div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:24px;margin-bottom:28px;text-align:left"><div><div style="font-family:Fraunces, serif;font-size:18px;color:var(--text);margin-bottom:8px">Coffer</div><p style="font-size:12px;color:var(--text-faint);line-height:1.6;margin:0;max-width:230px">Free, open-source, on-device wealth management platform. AES-256-GCM encrypted in your browser with zero servers.</p></div><div><div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px">Guides</div><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px"><li><a href="/net-worth-tracker" style="color:var(--text-faint);text-decoration:none;font-size:12px">Net Worth &amp; Family Tracker</a></li><li><a href="/cas-import" style="color:var(--text-faint);text-decoration:none;font-size:12px">CDSL &amp; NSDL CAS Import</a></li><li><a href="/statement-analyzer" style="color:var(--text-faint);text-decoration:none;font-size:12px">PDF Statement Analyzer</a></li><li><a href="/expense-subscription-tracker" style="color:var(--text-faint);text-decoration:none;font-size:12px">Expenses, Splits &amp; Subscriptions</a></li></ul></div><div><div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px">Product</div><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px"><li><a href="/" style="color:var(--text-faint);text-decoration:none;font-size:12px">Home</a></li><li><a href="/about" style="color:var(--text-faint);text-decoration:none;font-size:12px">Architecture &amp; FAQ</a></li><li><a href="/about#faq" style="color:var(--text-faint);text-decoration:none;font-size:12px">Security FAQ</a></li><li><a href="/dashboard" rel="nofollow" style="color:var(--text-faint);text-decoration:none;font-size:12px">Open App</a></li></ul></div><div><div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px">Legal &amp; Source</div><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px"><li><a href="/privacy" style="color:var(--text-faint);text-decoration:none;font-size:12px">Privacy Policy</a></li><li><a href="/terms" style="color:var(--text-faint);text-decoration:none;font-size:12px">Terms of Service</a></li><li><a href="https://github.com/sahilpaudel/cofr.in" rel="noopener noreferrer" target="_blank" style="color:var(--text-faint);text-decoration:none;font-size:12px">GitHub (MIT)</a></li><li><a href="mailto:sahilpaudel@gmail.com" style="color:var(--text-faint);text-decoration:none;font-size:12px">Report an error</a></li></ul></div></div><div style="padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;opacity:0.75"><span>© <!-- -->2026<!-- --> Coffer · MIT Licence</span><span>Built in India 💚 for the world</span></div></div></footer></div></div>
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f9f5405d98684013adc34f0397fecf34"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+  </body>
+</html>
