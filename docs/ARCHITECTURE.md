@@ -36,6 +36,9 @@
 - **Cross-Device Sync (`src/lib/webrtcSync.js`, `cloudflare-worker/index.js`)**: Encrypts the vault payload client-side using PBKDF2 (`coffer-sync-v1`, 100,000 iterations) + AES-GCM keyed by a random 6-digit code, and temporarily stores the ciphertext in Cloudflare KV (`/sync/<6-digit-code>`) with a 300s TTL and 5 MB limit. The worker restricts requests to `req.cf.country === 'IN'`.
 
 ## 6. Build & Static Route SEO
+- `src/lib/seo.js`: Single source of truth for `PUBLIC_SEO` (`/`, `/net-worth-tracker`, `/cas-import`, `/statement-analyzer`, `/expense-subscription-tracker`, `/about`, `/privacy`, `/terms`), `PUBLIC_PATHS`, `FAQS`, `HOME_FAQS`, `GUIDE_FAQS`, `GUIDE_HOWTOS`, `buildRouteJsonLd`, and client-side `applyRouteSeo`.
+- `src/components/PublicRouter.jsx` & `src/ssr.jsx`: Shared public route mapper used on the client (`src/main.jsx`) and during build-time SSR (`renderPublicRoute`).
 - `vite.config.js`:
   - Aliases `exceljs` to `exceljs/dist/exceljs.min.js` to avoid Node built-ins in the browser bundle.
-  - `seoStaticPagesPlugin` generates standalone `<slug>.html` files in `build/` from `PUBLIC_SEO` (`src/lib/seo.js`) so GitHub Pages serves HTTP 200 with route-specific meta tags, JSON-LD, and `<noscript>` content.
+  - `seoStaticPagesPlugin` runs a Vite SSR build of `src/ssr.jsx` during `closeBundle`, prerendering React HTML into `<div id="root">` for every `PUBLIC_SEO` route (updating `build/index.html` and writing `build/<slug>.html`), syncing per-route meta/OG/Twitter/JSON-LD tags, and generating `build/sitemap.xml` and `public/sitemap.xml`.
+- `scripts/verify-seo.mjs` (`npm run verify:seo`): Verifies prerendered HTML, canonicals, JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, and `404.html` after build.

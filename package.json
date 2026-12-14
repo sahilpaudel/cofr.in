@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "export SET NODE_OPTIONS=--openssl-legacy-provider && vite build",
+    "verify:seo": "node scripts/verify-seo.mjs",
     "predeploy": "yarn run build && cp CNAME build/CNAME",
     "deploy": "gh-pages -d build",
     "preview": "vite preview"

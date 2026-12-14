@@ -1122,13 +1122,33 @@ export default function AboutView({ onNavigate }) {
       </div>
 
       {/* ── FAQ ──────────────────────────────────────────────────── */}
-      <div id="faq" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+      <section id="faq" aria-labelledby="about-faq-heading" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
         <Eyebrow>Common questions</Eyebrow>
-        <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: 32, letterSpacing: '-0.03em', margin: '0 0 36px', lineHeight: 1.15 }}>FAQ</h2>
+        <h2 id="about-faq-heading" style={{ fontFamily: 'Fraunces, serif', fontSize: 32, letterSpacing: '-0.03em', margin: '0 0 36px', lineHeight: 1.15 }}>FAQ</h2>
         <div style={{ maxWidth: 680 }}>
           {FAQS.map(f => <FAQItem key={f.q} q={f.q} a={f.a} />)}
         </div>
-      </div>
+      </section>
+
+      {/* ── Feature guides ───────────────────────────────────────── */}
+      <section aria-labelledby="about-guides-heading" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>
+        <Eyebrow>Deep-dive guides</Eyebrow>
+        <h2 id="about-guides-heading" style={{ fontFamily: 'Fraunces, serif', fontSize: 28, letterSpacing: '-0.03em', margin: '0 0 20px', lineHeight: 1.15 }}>
+          Explore Coffer by workflow
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+          {[
+            { href: '/net-worth-tracker', label: 'Net Worth & Family Tracker' },
+            { href: '/cas-import', label: 'CDSL & NSDL CAS Import' },
+            { href: '/statement-analyzer', label: 'PDF Statement Analyzer' },
+            { href: '/expense-subscription-tracker', label: 'Expenses, Splits & Subscriptions' },
+          ].map((g) => (
+            <a key={g.href} href={g.href} style={{ padding: '14px 16px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--surface)', textDecoration: 'none', color: 'var(--text)', fontSize: 13, fontWeight: 500 }}>
+              {g.label} →
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* ── Report an error ──────────────────────────────────────── */}
       <div id="report-error" style={{ paddingTop: 64, paddingBottom: 64, borderBottom: '1px solid var(--line)' }}>

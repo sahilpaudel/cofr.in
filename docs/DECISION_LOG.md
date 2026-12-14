@@ -62,3 +62,12 @@ Architectural and implementation decisions observed in the codebase and resolved
 - **Decision**:
   - Detect self-transfers using the last 4 digits of the user's *other* bank/card accounts (`buildSelfAccountSuffixes`) rather than institution names (since `"HDFC"` appears in third-party payments).
   - When a CAS import contains an aggregate `Mutual Fund Folios (CAS)` entry (`isAggregateMutualFund`), drop imported detailed mutual fund entries for the same `ownerId` so holdings aren't double-counted.
+
+## ADR-009: Build-Time React SSR Prerendering & Feature Guide Pages
+- **Location**: `src/lib/seo.js`, `src/components/PublicShell.jsx`, `src/components/PublicRouter.jsx`, `src/components/GuideLayout.jsx`, `src/views/guides/*`, `src/ssr.jsx`, `vite.config.js`, `scripts/verify-seo.mjs`
+- **Context**: Public routes previously relied on a small `<noscript>` stub inside `<div id="root">`, leaving `/` and feature topics thin for crawlers that do not execute JavaScript and burying keyword-specific features (CAS import, PDF statement analysis, net worth tracking, expense/subscription tracking) inside `/about`.
+- **Decision**:
+  1. Added four focused public guide routes (`/net-worth-tracker`, `/cas-import`, `/statement-analyzer`, `/expense-subscription-tracker`) with shared `PublicShell` navigation/footer and matching `WebPage`, `BreadcrumbList`, `FAQPage`, and `HowTo` JSON-LD generated from `src/lib/seo.js`.
+  2. Replaced the `<noscript>`-only HTML injection in `vite.config.js` (`seoStaticPagesPlugin`) with an automated Vite SSR pass on `src/ssr.jsx` (`renderPublicRoute`) that prerenders full React markup into `<div id="root">` for every `PUBLIC_SEO` route (including `/`) and regenerates `build/sitemap.xml` and `public/sitemap.xml` from `PUBLIC_SEO`.
+  3. Kept `LandingPage.jsx` and `PublicShell.jsx` SSR-safe (`localStorage`, `buildErrorMailto()`, and current year initialized in `useEffect`) so build-time SSR runs without browser globals.
+  4. Added `public/llms.txt` and `npm run verify:seo` (`scripts/verify-seo.mjs`) to validate emitted HTML, metadata, JSON-LD, and sitemap coverage after every build.

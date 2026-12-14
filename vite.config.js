@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { pathToFileURL } from 'node:url';
+import { build as viteBuild, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { PUBLIC_SEO, FAQS, SITE_NAME, SITE_URL } from './src/lib/seo.js';
+import { PUBLIC_SEO, SEO_LASTMOD, buildRouteJsonLd } from './src/lib/seo.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -12,83 +13,101 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function buildRouteJsonLd(routePath, meta) {
-  const breadcrumb = {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: meta.title, item: meta.canonical },
-    ],
-  };
-  const webPage = {
-    '@type': 'WebPage',
-    name: meta.title,
-    url: meta.canonical,
-    description: meta.description,
-    inLanguage: 'en',
-  };
-  const graph = [webPage, breadcrumb];
-  if (routePath === '/about') {
-    graph.push({
-      '@type': 'FAQPage',
-      mainEntity: FAQS.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    });
-  }
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
+function buildSitemapXml() {
+  const urls = Object.values(PUBLIC_SEO)
+    .map(
+      (meta) => `  <url>
+    <loc>${escapeHtml(meta.canonical)}</loc>
+    <lastmod>${SEO_LASTMOD}</lastmod>
+    <changefreq>${meta.changefreq}</changefreq>
+    <priority>${meta.priority}</priority>
+  </url>`
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
 }
 
-function buildNoscript(routePath, meta) {
-  const faqHtml = routePath === '/about'
-    ? `<h2>Frequently Asked Questions</h2><dl>${FAQS.map((f) => `<dt><strong>${escapeHtml(f.q)}</strong></dt><dd>${escapeHtml(f.a)}</dd>`).join('')}</dl>`
-    : '';
-  return `<noscript>
-        <main style="max-width:720px;margin:48px auto;padding:0 24px;font-family:system-ui,sans-serif;color:#ededed;background:#0a0a0a;">
-          <h1>${escapeHtml(meta.title)}</h1>
-          <p>${escapeHtml(meta.description)}</p>
-          ${faqHtml}
-          <nav><a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav>
-        </main>
-      </noscript>`;
-}
-
-/** Emit static HTML files for public routes so GitHub Pages returns HTTP 200 with per-route SEO metadata. */
+/**
+ * Prerender every public route with React SSR into static HTML files and emit
+ * a matching sitemap.xml so GitHub Pages returns HTTP 200 with full HTML,
+ * per-route SEO meta tags, Open Graph/Twitter cards, and JSON-LD.
+ */
 function seoStaticPagesPlugin() {
   return {
     name: 'coffer-seo-static-pages',
-    closeBundle() {
+    async closeBundle() {
       const outDir = path.resolve('build');
       const indexFile = path.join(outDir, 'index.html');
       if (!fs.existsSync(indexFile)) return;
       const baseHtml = fs.readFileSync(indexFile, 'utf8');
 
-      for (const [routePath, meta] of Object.entries(PUBLIC_SEO)) {
-        if (routePath === '/') continue;
-        const slug = routePath.replace(/^\//, '');
-        const escTitle = escapeHtml(meta.title);
-        const escDesc = escapeHtml(meta.description);
-        const escCanonical = escapeHtml(meta.canonical);
+      const ssrDir = path.resolve('.ssr-tmp');
+      fs.rmSync(ssrDir, { recursive: true, force: true });
 
-        let html = baseHtml
-          .replace(/<title>[\s\S]*?<\/title>/, `<title>${escTitle}</title>`)
-          .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escDesc}" />`)
-          .replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${escCanonical}" />`)
-          .replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${escCanonical}" />`)
-          .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escTitle}" />`)
-          .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escDesc}" />`)
-          .replace(/<meta name="twitter:url" content="[^"]*"\s*\/>/, `<meta name="twitter:url" content="${escCanonical}" />`)
-          .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escTitle}" />`)
-          .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escDesc}" />`)
-          .replace(
-            /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-            `<script type="application/ld+json">\n    ${buildRouteJsonLd(routePath, meta)}\n    </script>`
-          )
-          .replace(/<noscript>[\s\S]*?<\/noscript>/, buildNoscript(routePath, meta));
+      let renderPublicRoute;
+      try {
+        await viteBuild({
+          configFile: false,
+          logLevel: 'silent',
+          plugins: [react()],
+          build: {
+            ssr: path.resolve('src/ssr.jsx'),
+            outDir: ssrDir,
+            emptyOutDir: true,
+            rollupOptions: {
+              output: {
+                format: 'esm',
+                entryFileNames: 'ssr.mjs',
+              },
+            },
+          },
+        });
+        const ssrModule = await import(`${pathToFileURL(path.join(ssrDir, 'ssr.mjs')).href}?t=${Date.now()}`);
+        renderPublicRoute = ssrModule.renderPublicRoute;
 
-        fs.writeFileSync(path.join(outDir, `${slug}.html`), html, 'utf8');
+        for (const [routePath, meta] of Object.entries(PUBLIC_SEO)) {
+          const escTitle = escapeHtml(meta.title);
+          const escDesc = escapeHtml(meta.description);
+          const escCanonical = escapeHtml(meta.canonical);
+          const escAlt = escapeHtml(meta.ogAlt || meta.title);
+          const appHtml = renderPublicRoute(routePath);
+          const jsonLd = buildRouteJsonLd(routePath);
+
+          const html = baseHtml
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${escTitle}</title>`)
+            .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escDesc}" />`)
+            .replace(/<meta name="robots" content="[^"]*"\s*\/>/, `<meta name="robots" content="${escapeHtml(meta.robots)}" />`)
+            .replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${escCanonical}" />`)
+            .replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${escCanonical}" />`)
+            .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escTitle}" />`)
+            .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escDesc}" />`)
+            .replace(/<meta property="og:image:alt" content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${escAlt}" />`)
+            .replace(/<meta name="twitter:url" content="[^"]*"\s*\/>/, `<meta name="twitter:url" content="${escCanonical}" />`)
+            .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escTitle}" />`)
+            .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escDesc}" />`)
+            .replace(/<meta name="twitter:image:alt" content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${escAlt}" />`)
+            .replace(
+              /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+              `<script type="application/ld+json">\n    ${jsonLd}\n    </script>`
+            )
+            .replace(/<!--app-html-->[\s\S]*?<!--\/app-html-->/, appHtml);
+
+          const targetFile = routePath === '/'
+            ? indexFile
+            : path.join(outDir, `${routePath.replace(/^\//, '')}.html`);
+          fs.writeFileSync(targetFile, html, 'utf8');
+        }
+
+        const sitemapXml = buildSitemapXml();
+        fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
+        fs.writeFileSync(path.resolve('public/sitemap.xml'), sitemapXml, 'utf8');
+      } finally {
+        fs.rmSync(ssrDir, { recursive: true, force: true });
       }
     },
   };
